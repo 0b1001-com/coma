@@ -1,38 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>coma | Cynthia Mae Mirar – 3D Art, Games, Graphic Design, Illustration</title>
-<meta name="description" content="Portfolio of Cynthia Mae Mirar (coma), a Philippine-based multidisciplinary artist working in 3D modeling, game development, graphic design and illustration.">
-<meta property="og:title" content="coma | Cynthia Mae Mirar">
-<meta property="og:description" content="3D modeling, visual design and digital experimentation.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="public/brand/og-share.png">
-<link rel="icon" href="public/brand/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Cynthia Mae Mirar","alternateName":"coma","jobTitle":"Multidisciplinary artist","email":"coma.cmmirar@gmail.com"}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>coma | Cynthia Mae I. Mirar – 3D Art, Games, Graphic Design, Illustration</title>
+  <meta name="description" content="Portfolio of Cynthia Mae I. Mirar (coma), a Philippine-based multidisciplinary artist working in 3D modeling, game development, graphic design, and illustration.">
+  <meta property="og:title" content="coma | Cynthia Mae I. Mirar">
+  <meta property="og:description" content="Philippine-based multidisciplinary artist working in 3D modeling, visual design, game development, and digital experimentation.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="public/brand/og-share.png">
+  <link rel="icon" href="public/brand/coma_logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Cynthia Mae I. Mirar",
+      "alternateName": "coma",
+      "jobTitle": "Multidisciplinary Artist",
+      "email": "mailto:coma.cmmirar@gmail.com",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "West Visayas State University"
+      },
+      "knowsAbout": ["3D Modeling", "Game Development", "Graphic Design", "Illustration", "Creative Coding"]
+    }
+  </script>
 </head>
 <body>
-<header id="bar">
-  <a href="#landing" class="brand" aria-label="Back to landing page">
-    <img src="public/brand/coma-logo-face.svg" alt="" class="logo"><img src="public/brand/coma-wordmark-small.svg" alt="coma" class="wordmark">
-  </a>
-  <div class="sel"><span class="lbl">Selected Work:</span><div id="selected"></div></div>
-  <div class="flt"><span class="lbl">Filter:</span><nav id="filter"></nav></div>
-</header>
+  <header id="bar">
+    <a href="#landing" id="brandLink" class="brand" aria-label="Back to landing page">
+      <img src="public/brand/coma_logo.svg" alt="" class="logo">
+      <img src="public/brand/coma_wordmark.svg" alt="coma" class="wordmark">
+    </a>
+    <div class="sel">
+      <span class="lbl">SELECTED WORK:</span>
+      <div id="selected"></div>
+    </div>
+    <div class="flt">
+      <span class="lbl">FILTER:</span>
+      <nav id="filter" aria-label="Portfolio sections"></nav>
+    </div>
+  </header>
 
-<main id="track" aria-live="polite"></main>
+  <div id="app">
+    <section id="view-landing" class="view is-active" aria-label="Landing"></section>
+    <main id="view-work" class="view" aria-label="Selected work"></main>
+  </div>
 
-<button id="pill" class="pill" aria-label="Go to next page"><span>Swipe/Drag right</span><img src="public/brand/arrow-blue-swipe.svg" alt=""></button>
+  <button id="pill" class="pill" type="button" aria-label="Swipe or drag right to view work">
+    <span class="pill-text">SWIPE/DRAG RIGHT</span>
+    <img src="public/brand/arrow.svg" alt="" class="pill-arrow">
+  </button>
 
-<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full screen viewer">
-  <button id="vback">Back</button><img id="vimg" alt=""><div id="vcount"></div>
-</div>
-<script src="js/main.js" type="module"></script>
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full screen viewer">
+    <button id="vback" type="button">Back</button>
+    <img id="vimg" alt="">
+    <div id="vcount" aria-live="polite"></div>
+  </div>
+
+  <script src="data/projects.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
