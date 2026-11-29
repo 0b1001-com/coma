@@ -90,6 +90,16 @@
     maxFov: "55deg"
   };
 
+  function resetModelCamera(mv, instant = false) {
+    if (!mv) return;
+    mv.cameraOrbit = MODEL_VIEW.defaultOrbit;
+    mv.fieldOfView = MODEL_VIEW.defaultFov;
+    mv.cameraTarget = "auto auto auto";
+    if (instant && typeof mv.jumpCameraToGoal === "function") {
+      mv.jumpCameraToGoal();
+    }
+  }
+
   function createModelEl(item) {
     const mv = document.createElement("model-viewer");
     mv.setAttribute("src", item.model);
@@ -132,73 +142,210 @@
       sec.classList.add("section-games");
       sec.dataset.gstate = state.gamesState;
       const g = cat.items[0];
+      const icons = g.icons || {};
 
       const grid = el("div", "games-grid");
 
-      // State A (hero)
+      // State A: Interactive 3D Computer
       const stateA = el("div", "games-state games-a");
-      stateA.innerHTML = `<div class="gbg">${buildGameBg(g)}</div>`;
+      const stageWrap = el("div", "games-stage");
+      const fallbackBtn = el(
+        "button",
+        "games-fallback-btn",
+        `<span>About Project +</span>`
+      );
+      fallbackBtn.type = "button";
+      fallbackBtn.addEventListener("click", () => setGamesState("b"));
+      stateA.append(stageWrap, fallbackBtn);
 
-      // State B (details)
+      // State B: Fullscreen Blue Computer OS Desktop + Draggable Win95 Windows
       const stateB = el("div", "games-state games-b");
-      const gallery = el("div", "gallery");
-      g.gallery.forEach((src, k) => {
-        const img = el("img");
-        img.src = src;
-        img.alt = `${g.title} screenshot ${k + 1}`;
-        img.tabIndex = 0;
-        img.addEventListener("click", () => openViewer(g.gallery, k, img));
-        img.addEventListener("keydown", e => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openViewer(g.gallery, k, img);
-          }
-        });
-        gallery.append(img);
-      });
-      stateB.append(gallery);
+      const desktop = el("div", "os-desktop");
 
-      function buildAccRow(s) {
-        const row = el("div", "acc");
-        const btn = el("button", "acc-btn", `${s.label} <span>+</span>`);
-        btn.type = "button";
-        btn.setAttribute("aria-expanded", "false");
-        const content = el("div", "c", `<div>${s.html}</div>`);
-        btn.addEventListener("click", () => {
-          const isOpen = content.classList.toggle("open");
-          btn.setAttribute("aria-expanded", String(isOpen));
-          $("span", btn).textContent = isOpen ? "–" : "+";
-        });
-        row.append(btn, content);
-        return row;
+      const iconsLeft = el("div", "os-icons-cluster");
+      const row1 = el("div", "os-icons-row");
+      const row2 = el("div", "os-icons-row os-icons-row-2");
+
+      const winLayer = el("div", "os-windows");
+      const openWindows = new Map();
+      let winZ = 10;
+
+      function getSectionHTML(label) {
+        const found = (g.sections || []).find(s => s.label.toLowerCase().includes(label));
+        return found ? found.html : "";
       }
 
-      const detailsGrid = el("div", "games-details-grid");
-      const leftCol = el("div", "games-col");
-      const rightCol = el("div", "games-col");
+      function buildWindowContent(key) {
+        if (key === "about") return getSectionHTML("about");
+        if (key === "features") return getSectionHTML("features");
+        if (key === "contribution") return getSectionHTML("contribution");
+        if (key === "collaborators") {
+          return `<ul class="win-collab">${(g.collaborators || []).map(n => `<li>${n}</li>`).join("")}</ul>`;
+        }
+        if (key === "gallery") {
+          const wrap = el("div", "win-gallery");
+          (g.gallery || []).forEach((src, idx) => {
+            const im = el("img");
+            im.src = src;
+            im.alt = `${g.title} screenshot ${idx + 1}`;
+            im.tabIndex = 0;
+            im.addEventListener("click", () => openViewer(g.gallery, idx, im));
+            im.addEventListener("keydown", e => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openViewer(g.gallery, idx, im);
+              }
+            });
+            wrap.append(im);
+          });
+          return wrap;
+        }
+        return "";
+      }
 
-      if (g.sections[0]) leftCol.append(buildAccRow(g.sections[0]));
+      function openWin95(key, title, iconSrc) {
+        if (openWindows.has(key)) {
+          const existing = openWindows.get(key);
+          existing.style.zIndex = String(++winZ);
+          return;
+        }
 
-      const linksHTML = Object.entries(g.links || {})
-        .map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`)
-        .join("");
+        const win = el("div", "win95-win");
+        win.dataset.winKey = key;
+        const offsetIdx = openWindows.size;
+        win.style.left = `${Math.min(52, 18 + offsetIdx * 4)}%`;
+        win.style.top = `${Math.min(42, 16 + offsetIdx * 5)}%`;
+        win.style.zIndex = String(++winZ);
 
-      const meta = el("div", "meta", `
-        <span class="m">Collaborators:</span>
-        <div>${(g.collaborators || []).join("<br>")}</div>
-        <span class="m">Links:</span>
-        <div class="meta-links">${linksHTML}</div>
-      `);
-      leftCol.append(meta);
+        const bar = el("div", "win95-titlebar");
+        const titleWrap = el("span", "win95-title-wrap");
+        if (iconSrc) {
+          const iconImg = el("img", "win95-title-icon");
+          iconImg.src = iconSrc;
+          iconImg.alt = "";
+          titleWrap.append(iconImg);
+        }
+        titleWrap.append(el("span", "win95-title", title));
+        const closeBtn = el("button", "win95-close", "×");
+        closeBtn.type = "button";
+        closeBtn.setAttribute("aria-label", `Close ${title}`);
+        closeBtn.addEventListener("click", e => {
+          e.stopPropagation();
+          win.remove();
+          openWindows.delete(key);
+        });
+        bar.append(titleWrap, closeBtn);
 
-      g.sections.slice(1).forEach(s => rightCol.append(buildAccRow(s)));
+        const body = el("div", "win95-body");
+        const content = buildWindowContent(key);
+        if (typeof content === "string") body.innerHTML = content;
+        else body.append(content);
 
-      detailsGrid.append(leftCol, rightCol);
-      stateB.append(detailsGrid);
+        // Bring to front on click
+        win.addEventListener("pointerdown", () => {
+          win.style.zIndex = String(++winZ);
+        });
+
+        // Draggable by title bar only (cannot be closed by clicking outside)
+        let draggingWin = false;
+        let wx = 0;
+        let wy = 0;
+        let startLeft = 0;
+        let startTop = 0;
+
+        bar.addEventListener("pointerdown", e => {
+          if (e.target.closest("button")) return;
+          e.preventDefault();
+          draggingWin = true;
+          wx = e.clientX;
+          wy = e.clientY;
+          const deskRect = desktop.getBoundingClientRect();
+          const winRect = win.getBoundingClientRect();
+          startLeft = winRect.left - deskRect.left;
+          startTop = winRect.top - deskRect.top;
+          bar.setPointerCapture(e.pointerId);
+        });
+
+        bar.addEventListener("pointermove", e => {
+          if (!draggingWin) return;
+          const deskRect = desktop.getBoundingClientRect();
+          const maxL = Math.max(0, deskRect.width - win.offsetWidth);
+          const maxT = Math.max(0, deskRect.height - win.offsetHeight);
+          const nextL = Math.max(0, Math.min(maxL, startLeft + (e.clientX - wx)));
+          const nextT = Math.max(0, Math.min(maxT, startTop + (e.clientY - wy)));
+          win.style.left = `${nextL}px`;
+          win.style.top = `${nextT}px`;
+        });
+
+        bar.addEventListener("pointerup", () => {
+          draggingWin = false;
+        });
+        bar.addEventListener("pointercancel", () => {
+          draggingWin = false;
+        });
+
+        win.append(bar, body);
+        winLayer.append(win);
+        openWindows.set(key, win);
+      }
+
+      function makeOsIcon(iconSrc, label, onClick, isLinkUrl = null) {
+        const node = isLinkUrl ? el("a", "os-icon") : el("button", "os-icon");
+        if (isLinkUrl) {
+          node.href = isLinkUrl;
+          node.target = "_blank";
+          node.rel = "noopener noreferrer";
+        } else {
+          node.type = "button";
+          node.addEventListener("click", onClick);
+        }
+        node.innerHTML = `<img src="${iconSrc}" alt=""><span>${label}</span>`;
+        return node;
+      }
+
+      row1.append(
+        makeOsIcon(icons.about, "about_konTEXTo", () => openWin95("about", "about_konTEXTo", icons.about)),
+        makeOsIcon(icons.features, "features", () => openWin95("features", "features", icons.features)),
+        makeOsIcon(icons.gallery, "gallery", () => openWin95("gallery", "gallery", icons.gallery))
+      );
+      row2.append(
+        makeOsIcon(icons.collaborators, "collaborators", () => openWin95("collaborators", "collaborators", icons.collaborators)),
+        makeOsIcon(icons.contribution, "contribution/s", () => openWin95("contribution", "contribution/s", icons.contribution))
+      );
+      iconsLeft.append(row1, row2);
+
+      const exitBtn = makeOsIcon(icons.exit, "EXIT !", () => {
+        openWindows.forEach(w => w.remove());
+        openWindows.clear();
+        setGamesState("a");
+      });
+      exitBtn.classList.add("os-exit");
+
+      const viewOn = el("div", "os-viewon");
+      viewOn.innerHTML = `<span class="os-bracket">[ view on</span>`;
+      const itchLink = makeOsIcon(icons.itchio, "itch.io", null, g.links["itch.io"]);
+      const ghLink = makeOsIcon(icons.github, "github", null, g.links.Github);
+      viewOn.append(itchLink, ghLink, el("span", "os-bracket", "]"));
+
+      desktop.append(iconsLeft, exitBtn, viewOn, winLayer);
+      stateB.append(desktop);
 
       grid.append(stateA, stateB);
       sec.append(grid);
       viewWork.append(sec);
+
+      // Initialize Three.js interactive computer once games-computer.js module is ready
+      const bootComputer = () => {
+        if (typeof window.initGamesComputer === "function") {
+          fallbackBtn.hidden = true;
+          window.initGamesComputer(stageWrap, g.model, () => setGamesState("b"));
+          return true;
+        }
+        return false;
+      };
+      if (!bootComputer()) {
+        window.addEventListener("load", bootComputer, { once: true });
+      }
       return;
     }
 
@@ -386,15 +533,7 @@
       node.className = `${baseCls} ${posCls}`;
 
       if (cat.id === "3d-art") {
-        const mv = $("model-viewer", node);
-        if (mv) {
-          mv.cameraOrbit = MODEL_VIEW.defaultOrbit;
-          mv.fieldOfView = MODEL_VIEW.defaultFov;
-          mv.cameraTarget = "auto auto auto";
-          if (typeof mv.jumpCameraToGoal === "function") {
-            mv.jumpCameraToGoal();
-          }
-        }
+        resetModelCamera($("model-viewer", node), true);
       }
 
       let downX = 0;
@@ -485,18 +624,6 @@
       pillBtn.classList.remove("is-left");
       pillText.textContent = "SWIPE/DRAG RIGHT";
       pillBtn.setAttribute("aria-label", "Swipe or drag right to enter work view");
-      return;
-    }
-
-    if (state.view === "work" && state.activeSection === "games") {
-      pillBtn.hidden = false;
-      const isB = state.gamesState === "b";
-      pillBtn.classList.toggle("is-left", isB);
-      pillText.textContent = isB ? "SWIPE/DRAG LEFT" : "SWIPE/DRAG RIGHT";
-      pillBtn.setAttribute(
-        "aria-label",
-        isB ? "Swipe or drag left to return to KonTEXTo hero" : "Swipe or drag right to view KonTEXTo details"
-      );
       return;
     }
 
@@ -803,12 +930,101 @@
     }
   }
 
+  // Eye-bloom transition settings (adjust timing, blur, and color here)
+  const GAMES_BLINK = {
+    expandMs: 650,  // time for the blue eye to expand from middle / shrink back (ms)
+    fadeMs: 320,    // smooth fade when revealing the desktop icons (ms)
+    blur: 32,       // edge blur intensity
+    color: "#231CED"
+  };
+
+  let gamesBlinkRaf = 0;
+  let gamesBlinkTimer = null;
+
+  function getGamesBlink() {
+    let blink = document.querySelector(".games-blink");
+    if (!blink) {
+      blink = el(
+        "div",
+        "games-blink",
+        `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="games-blink-blur" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="${GAMES_BLINK.blur}" />
+            </filter>
+          </defs>
+          <path id="games-blink-eye" d="" fill="${GAMES_BLINK.color}" filter="url(#games-blink-blur)" />
+        </svg>`
+      );
+      document.body.append(blink);
+    }
+    const barBottom = document.getElementById("bar")?.getBoundingClientRect().bottom;
+    if (barBottom) blink.style.top = `${barBottom}px`;
+    return blink;
+  }
+
+  function setBlinkOpenness(eyePath, t) {
+    // t = 0 (small dot in middle) -> t = 1 (covers entire viewport below #bar)
+    const leftX = 500 - t * 720;
+    const rightX = 500 + t * 720;
+    const topY = 500 - t * 1450;
+    const botY = 500 + t * 1450;
+    eyePath.setAttribute("d", `M ${leftX} 500 Q 500 ${topY} ${rightX} 500 Q 500 ${botY} ${leftX} 500 Z`);
+  }
+
+  function animateBlink(eyePath, from, to, duration, easeFn, onDone) {
+    cancelAnimationFrame(gamesBlinkRaf);
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const v = from + (to - from) * easeFn(p);
+      setBlinkOpenness(eyePath, v);
+      if (p < 1) {
+        gamesBlinkRaf = requestAnimationFrame(step);
+      } else if (onDone) {
+        onDone();
+      }
+    }
+    gamesBlinkRaf = requestAnimationFrame(step);
+  }
+
   function setGamesState(next) {
-    state.gamesState = next;
-    document.body.dataset.gstate = next;
     const gamesSec = document.getElementById("games");
-    if (gamesSec) gamesSec.dataset.gstate = next;
-    updatePill();
+    if (!gamesSec || state.gamesState === next) return;
+    cancelAnimationFrame(gamesBlinkRaf);
+    clearTimeout(gamesBlinkTimer);
+
+    const blink = getGamesBlink();
+    const eyePath = blink.querySelector("#games-blink-eye");
+    blink.classList.remove("is-fading");
+    blink.classList.add("is-active");
+
+    const easeInOut = p => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+
+    if (next === "b") {
+      // Expand solid #231CED eye from the middle outward, then reveal desktop
+      setBlinkOpenness(eyePath, 0.04);
+      animateBlink(eyePath, 0.04, 1, GAMES_BLINK.expandMs, easeInOut, () => {
+        state.gamesState = next;
+        document.body.dataset.gstate = next;
+        gamesSec.dataset.gstate = next;
+        updatePill();
+        blink.classList.add("is-fading");
+        gamesBlinkTimer = setTimeout(() => {
+          blink.classList.remove("is-active", "is-fading");
+        }, GAMES_BLINK.fadeMs);
+      });
+    } else {
+      // Cover with solid #231CED, switch to 3D computer, then shrink eye back into the middle
+      setBlinkOpenness(eyePath, 1);
+      state.gamesState = next;
+      document.body.dataset.gstate = next;
+      gamesSec.dataset.gstate = next;
+      updatePill();
+      animateBlink(eyePath, 1, 0, GAMES_BLINK.expandMs, easeInOut, () => {
+        blink.classList.remove("is-active");
+      });
+    }
   }
 
   pillBtn.addEventListener("click", () => {
@@ -866,8 +1082,13 @@
   let dragTargetSection = null;
   let dragUseMorph = false;
 
-  // Center interaction boundary for 3D Art so outer margins scroll & drag-navigate normally
-  function isInsideModelZone(x, y) {
+  // Hit-test the actual 3D Art mesh so any empty space around it scrolls & drag-navigates normally
+  function isInsideModelZone(mv, x, y) {
+    if (mv && typeof mv.positionAndNormalFromPoint === "function") {
+      try {
+        return mv.positionAndNormalFromPoint(x, y) !== null;
+      } catch { }
+    }
     const w = window.innerWidth;
     const h = window.innerHeight;
     const hw = w <= 820 ? w * 0.3 : Math.min(w * 0.24, 280);
@@ -891,14 +1112,26 @@
       if (state.view !== "work") return;
       const mv = e.target.closest(".section-3d .item.active model-viewer");
       if (!mv) return;
-      if (!isInsideModelZone(e.clientX, e.clientY)) {
-        e.stopPropagation();
-        e.preventDefault();
-        viewWork.scrollBy({ top: e.deltaY, behavior: "auto" });
+      if (!isInsideModelZone(mv, e.clientX, e.clientY)) {
+        if (mv.hasAttribute("camera-controls")) mv.removeAttribute("camera-controls");
+        mv.classList.add("is-outside-zone");
+        resetModelCamera(mv);
       }
     },
-    { capture: true, passive: false }
+    { capture: true, passive: true }
   );
+
+  viewWork.addEventListener(
+    "scroll",
+    () => {
+      if (state.view !== "work") return;
+      const activeMv = $(".section-3d .item.active model-viewer");
+      if (activeMv) resetModelCamera(activeMv);
+    },
+    { passive: true }
+  );
+
+  let outsideDown = null;
 
   viewWork.addEventListener(
     "pointerdown",
@@ -906,21 +1139,43 @@
       if (state.view !== "work" || !viewer.hidden) return;
       const mv = e.target.closest(".section-3d .item.active model-viewer");
       if (!mv) return;
-      if (!isInsideModelZone(e.clientX, e.clientY)) {
+      if (!isInsideModelZone(mv, e.clientX, e.clientY)) {
+        outsideDown = { mv, x: e.clientX, y: e.clientY };
         e.stopPropagation();
         startHorizontalDrag(e);
+      } else {
+        outsideDown = null;
       }
     },
     { capture: true }
   );
 
   viewWork.addEventListener(
+    "pointerup",
+    e => {
+      if (!outsideDown) return;
+      const { mv, x, y } = outsideDown;
+      outsideDown = null;
+      if (Math.hypot(e.clientX - x, e.clientY - y) <= 6) {
+        resetModelCamera(mv);
+      }
+    },
+    { passive: true }
+  );
+
+  viewWork.addEventListener(
     "mousemove",
     e => {
-      if (state.view !== "work") return;
+      if (state.view !== "work" || e.buttons === 1) return;
       const mv = e.target.closest(".section-3d .item.active model-viewer");
       if (mv) {
-        mv.classList.toggle("is-outside-zone", !isInsideModelZone(e.clientX, e.clientY));
+        const inside = isInsideModelZone(mv, e.clientX, e.clientY);
+        mv.classList.toggle("is-outside-zone", !inside);
+        if (inside) {
+          if (!mv.hasAttribute("camera-controls")) mv.setAttribute("camera-controls", "");
+        } else {
+          if (mv.hasAttribute("camera-controls")) mv.removeAttribute("camera-controls");
+        }
       }
     },
     { passive: true }
@@ -928,7 +1183,7 @@
 
   document.addEventListener("pointerdown", e => {
     if (!viewer.hidden) return;
-    if (e.target.closest(".item.active model-viewer, .gallery, button, a, input, textarea, select")) return;
+    if (e.target.closest(".item.active model-viewer, .games-stage, .win95-win, .gallery, button, a, input, textarea, select")) return;
     startHorizontalDrag(e);
   });
 

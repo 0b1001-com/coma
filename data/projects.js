@@ -102,9 +102,20 @@ window.PROJECTS = {
           title: "KonTEXTo",
           software: "Unity",
           type: "game",
+          model: "public/models/computer.glb",
           video: "public/projects/games/kontexto/kontexto-bg-loop.mp4",
           webm: "public/projects/games/kontexto/kontexto-bg-loop.webm",
           poster: "public/projects/games/kontexto/kontexto-bg-poster.webp",
+          icons: {
+            about: "public/projects/games/kontexto/about_icon.svg",
+            features: "public/projects/games/kontexto/features_icon.svg",
+            gallery: "public/projects/games/kontexto/gallery_icon.svg",
+            collaborators: "public/projects/games/kontexto/collaborators_icon.svg",
+            contribution: "public/projects/games/kontexto/coma_icon.svg",
+            exit: "public/projects/games/kontexto/exit_icon.svg",
+            itchio: "public/projects/games/kontexto/itchio_icon.svg",
+            github: "public/projects/games/kontexto/github_icon.svg"
+          },
           gallery: [
             "public/projects/games/kontexto/kontexto-gallery-01.webp",
             "public/projects/games/kontexto/kontexto-gallery-02.webp",
@@ -136,8 +147,8 @@ window.PROJECTS = {
             "Olivia Gale A. Gerochi"
           ],
           links: {
-            "itch.io": "#",
-            Github: "#"
+            "itch.io": "https://kirubiisfyne.itch.io/kontexto",
+            Github: "https://github.com/kirubiisfyne/kontexto-repository"
           }
         }
       ]
