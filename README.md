@@ -1,27 +1,37 @@
-# coma portfolio
+# coma — Portfolio Website
 
-Static portfolio site (no build step): plain HTML, CSS, vanilla JS, and `<model-viewer>` for 3D.
+Personal portfolio website for **Cynthia Mae I. Mirar** (*coma*), a Philippine-based multidisciplinary artist working across **3D modeling**, **game development**, **graphic design**, and **illustration**.
 
-## Run locally
-Open `index.html` directly in a browser (`file://`), or serve locally:
-```
-npx serve .        # or: python3 -m http.server 8000
-```
+Built with plain HTML, CSS, vanilla JavaScript (no framework or build step), and Google's `<model-viewer>` web component for interactive `.glb` 3D showcases.
 
-## Edit content
-Everything editable lives in `data/projects.js` (`window.PROJECTS`): About text, contact, socials, toolkit, and every project (title, software, description, models, images, gallery, accordion sections). Add, edit, or remove items there without changing layout code.
+## View Live
 
-## Replace placeholders with final assets
-- `public/brand/` – `coma_logo.svg`, `coma_wordmark.svg`, `arrow.svg`, `cursor-next.svg`, `cursor-back.svg`, and `og-share.png` (1200x630)
-- `public/docs/CynthiaMaeMirar_ResumeCV.pdf`
-- `public/models/*.glb` (Draco-compressed GLB models)
-- `public/projects/<category>/<piece>/*.webp` (and `.mp4` / `.webm` loop for KonTEXTo)
+- **Production (GitHub Pages):** https://0b1001-com.github.io/coma/
+- **Run locally (recommended for 3D models):**
+  ```powershell
+  npx serve .
+  ```
+  Then open the local URL printed in your terminal (e.g., `http://localhost:3000`).  
+  *(You can also use the VS Code **Live Server** extension. Opening `index.html` directly via `file://` loads the layout and images, but browsers block `.glb` 3D model loading over `file://` due to CORS.)*
+
+## Edit Content
+
+All editable content lives in [`data/projects.js`](data/projects.js) (`window.PROJECTS`):
+- About text, contact email, resume link, and social links
+- `CURRENT TOOLKIT` marquee items
+- All portfolio items across `3d-art`, `games`, `graphic-design`, and `illustration`
+
+Layout spacing and landing 3D frost/blur controls live in CSS variables at the top of [`css/style.css`](css/style.css), and 3D camera/zoom limits live in `MODEL_VIEW` inside [`js/main.js`](js/main.js).
+
+## Assets Structure
+
+- `public/brand/` – `coma_logo.svg`, `coma_wordmark.svg`, `arrow.svg`, `cursor-next.svg`, `cursor-back.svg`, `og-share.png`
+- `public/docs/CynthiaMaeMirar_ResumeCV.pdf` – Resume/CV PDF
+- `public/models/*.glb` – 3D models for Landing and `3D Art`
+- `public/projects/<category>/<piece>/*.webp` – optimized WebP renders/images (plus `.mp4`/`.webm` loop for KonTEXTo)
 
 ## Deploy (GitHub Pages)
-1. Push to a GitHub repo named `coma-portfolio` on `main`.
-2. Repo Settings > Pages > Source: **GitHub Actions**.
-3. Site goes live at `https://<username>.github.io/coma-portfolio/` after each push.
-4. Replace `YOUR-USERNAME` in `robots.txt` and `sitemap.xml` if needed.
 
-## Get discovered
-Add the site to Google Search Console and submit `sitemap.xml`. Put the link in your Instagram, ArtStation, GitHub, and LinkedIn bios. A custom domain (Settings > Pages) helps long-term.
+1. In the GitHub repository (`0b1001-com/coma`), go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Pushing to `main` automatically runs [`.github/workflows/pages.yml`](.github/workflows/pages.yml) and publishes the site to https://0b1001-com.github.io/coma/.

@@ -50,16 +50,16 @@ window.PROJECTS = {
           description:
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
           renders: [
-            "public/projects/3d-art/alien/mantis_render_1.png",
-            "public/projects/3d-art/alien/mantis_render_2.png",
-            "public/projects/3d-art/alien/mantis_render_3.png",
-            "public/projects/3d-art/alien/mantis_render_4.png",
-            "public/projects/3d-art/alien/mantis_render_5.png",
-            "public/projects/3d-art/alien/mantis_render_6.png",
-            "public/projects/3d-art/alien/mantis_render_7.png",
-            "public/projects/3d-art/alien/mantis_render_8.png",
-            "public/projects/3d-art/alien/mantis_render_9.png",
-            "public/projects/3d-art/alien/mantis_render_10.png"
+            "public/projects/3d-art/alien/mantis_render_1.webp",
+            "public/projects/3d-art/alien/mantis_render_2.webp",
+            "public/projects/3d-art/alien/mantis_render_3.webp",
+            "public/projects/3d-art/alien/mantis_render_4.webp",
+            "public/projects/3d-art/alien/mantis_render_5.webp",
+            "public/projects/3d-art/alien/mantis_render_6.webp",
+            "public/projects/3d-art/alien/mantis_render_7.webp",
+            "public/projects/3d-art/alien/mantis_render_8.webp",
+            "public/projects/3d-art/alien/mantis_render_9.webp",
+            "public/projects/3d-art/alien/mantis_render_10.webp"
           ]
         },
         {
@@ -71,12 +71,12 @@ window.PROJECTS = {
           description:
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
           renders: [
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_1.png",
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_2.png",
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_3.png",
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_4.png",
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_5.png",
-            "public/projects/3d-art/ptolomaea/ptolemaea_render_6.png"
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_1.webp",
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_2.webp",
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_3.webp",
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_4.webp",
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_5.webp",
+            "public/projects/3d-art/ptolomaea/ptolemaea_render_6.webp"
           ]
         },
         {
@@ -88,8 +88,8 @@ window.PROJECTS = {
           description:
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
           renders: [
-            "public/projects/3d-art/ravcynolkir/racynolkir_render_1.png",
-            "public/projects/3d-art/ravcynolkir/racynolkir_render_2.png"
+            "public/projects/3d-art/ravcynolkir/racynolkir_render_1.webp",
+            "public/projects/3d-art/ravcynolkir/racynolkir_render_2.webp"
           ]
         }
       ]
