@@ -117,35 +117,44 @@ window.PROJECTS = {
             github: "public/projects/games/kontexto/github_icon.svg"
           },
           gallery: [
-            "public/projects/games/kontexto/kontexto-gallery-01.webp",
-            "public/projects/games/kontexto/kontexto-gallery-02.webp",
-            "public/projects/games/kontexto/kontexto-gallery-03.webp",
-            "public/projects/games/kontexto/kontexto-gallery-04.webp",
-            "public/projects/games/kontexto/kontexto-gallery-05.webp",
-            "public/projects/games/kontexto/kontexto-gallery-06.webp"
+            "public/projects/games/kontexto/kontexto_mainmenu_1.webp",
+            "public/projects/games/kontexto/kontexto_player_2.webp",
+            "public/projects/games/kontexto/kontexto_arial_3.webp",
+            "public/projects/games/kontexto/kontexto_texteditor_4.webp",
+            "public/projects/games/kontexto/kontexto_dialogue_5.webp",
+            "public/projects/games/kontexto/kontexto_map_6.webp",
+            "public/projects/games/kontexto/kontexto_todo_7.webp",
+            "public/projects/games/kontexto/kontexto_classroom_8.webp",
+            "public/projects/games/kontexto/kontexto_puboffice_9.webp",
+            "public/projects/games/kontexto/kontexto_gate_models.webp",
+            "public/projects/games/kontexto/kontexto_canteen_models.webp",
+            "public/projects/games/kontexto/kontexto_multipurpose_models.webp",
+            "public/projects/games/kontexto/screenshot_2026-10-15_202316.webp"
           ],
           sections: [
             {
               label: "About KonTEXTo",
               html:
-                "<p>A capstone undergraduate thesis for Entertainment and Multimedia Computing, built in collaboration with groupmates. KonTEXTo is a campus life simulator that turns document formatting into gameplay. Explore a 3D campus as Kiko, build relationships, and complete text-editing assignments for your adviser.</p><p>Built in Unity 6 with UI Toolkit as a senior thesis project by an Entertainment and Multimedia Computing student team at West Visayas State University. KonTEXTo connects academic research with independent game development through practical text-editing and document-layout challenges.</p>"
+                "<p><span class=\"win-red-u\">KonTEXTo</span> is an undergraduate capstone thesis project developed collaboratively by a team of Entertainment and Multimedia Computing students. It is a campus life simulation game that transforms document formatting and text editing into interactive gameplay.</p><p>Players explore a 3D campus as Kiko, build relationships with characters, and complete document-editing assignments given by their adviser. Developed using <strong>Unity 6 and UI Toolkit</strong>, KonTEXTo bridges academic research and game development by incorporating practical text-editing and document-layout challenges into a simulated campus experience.</p><p>Created as a senior thesis project at <strong>West Visayas State University</strong>, the game explores an engaging, game-based approach to learning essential document formatting skills.</p>"
             },
             {
               label: "Game Features",
               html:
-                "<ul><li>Edit and assemble documents in a custom text editor, then receive grades and detailed feedback on your formatting.</li><li>Explore campus at your own pace to discover tasks and story details.</li><li>Meet characters whose dialogue responds to completed tasks and grades.</li><li>Pick up where you left off with auto-saved progress, location, and relationships.</li><li>Narrative-driven environment</li><li>Failure-safe</li></ul>"
+                "<div class=\"win-features\"><div class=\"win-feature\"><div class=\"win-feature-title\">[3D Campus Exploration]</div><div class=\"win-feature-desc\">Explore an interactive campus environment.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[Interactive Text Editor]</div><div class=\"win-feature-desc\">Complete formatting tasks, print jobs, and document challenges.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[Dynamic Grading System]</div><div class=\"win-feature-desc\">Receive scores and feedback based on your submitted work.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[NPC Relationships &amp; Dialogue]</div><div class=\"win-feature-desc\">Interact with characters through responsive dialogue and story progression.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[Quest &amp; Task System]</div><div class=\"win-feature-desc\">Take on assignments and track your progress.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[Auto-Save System]</div><div class=\"win-feature-desc\">Automatically save your location, completed tasks, and game progress.</div></div><div class=\"win-feature\"><div class=\"win-feature-title\">[Educational Gameplay]</div><div class=\"win-feature-desc\">Learn document formatting, layout rules, and practical error correction through play.</div></div></div>"
             },
             {
               label: "Contribution",
               html:
-                "<p>Modeled 3D asset props in Blender, optimized them, UV unwrapped and UV edited, and transferred them to Unity and placed them in their respective rooms.</p><p>Designed the UI/UX in Figma and Illustrator.</p>"
+                "<p class=\"win-role-title win-red-u\">3D Artist &amp; UI/UX Designer</p><p>Contributed to the game's 3D asset production and UI/UX design. Modeled and optimized 3D props in Blender, handled UV unwrapping, and prepared assets for texturing and handoff to the 2D artist. Also worked on scene assembly in Unity by positioning props and assigning materials. Additionally, designed the game's UI/UX layouts and visual elements using Adobe Illustrator.</p>"
             }
           ],
           collaborators: [
-            "Kirby T. Bilbao",
             "Ravyn Jude P. Besares",
-            "Olivia Gale A. Gerochi"
+            "Kirby T. Bilbao",
+            "Olivia Gale A. Gerochi",
+            "Cynthia Mae I. Mirar"
           ],
+          copyright: "Ravcynolkir C. 2026",
           links: {
             "itch.io": "https://kirubiisfyne.itch.io/kontexto",
             Github: "https://github.com/kirubiisfyne/kontexto-repository"
@@ -158,36 +167,68 @@ window.PROJECTS = {
       label: "Graphic Design",
       items: [
         {
-          title: "Piece 01",
-          software: "Illustrator",
-          type: "stack",
-          image: "public/projects/graphic-design/piece-01/piece-01-cover.webp",
-          description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.",
-          renders: [
-            "public/projects/graphic-design/piece-01/piece-01-full-01.webp"
-          ]
-        },
-        {
-          title: "Piece 02",
+          title: "Glide",
+          titleFont: "Impact, Archivo, Helvetica, sans-serif",
+          titleColor: "#2b22ee",
           software: "Photoshop",
-          type: "stack",
-          image: "public/projects/graphic-design/piece-02/piece-02-cover.webp",
+          type: "book",
+          image: "public/projects/graphic-design/glide.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+            "A personal hobby poster I created while journaling during my trip to Cebu. This was my first poster experiment in Photoshop, where I explored layer styles, blur effects, and blending modes to build the overall visual composition.",
           renders: [
-            "public/projects/graphic-design/piece-02/piece-02-full-01.webp"
+            "public/projects/graphic-design/glide.webp"
           ]
         },
         {
-          title: "Piece 03",
-          software: "Illustrator",
-          type: "stack",
-          image: "public/projects/graphic-design/piece-03/piece-03-cover.webp",
+          title: "Class of 2027",
+          titleFont: "Impact, Archivo, Helvetica, sans-serif",
+          titleColor: "#2b22ee",
+          software: "Photoshop",
+          type: "book",
+          image: "public/projects/graphic-design/class_of_2027.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+            "“Mother, I'm not who I once was, nor someone I thought I would be.” A visual text assignment for E11A, focused on semiotics. I wanted to convey the tension between self-expectations, personal change, and the comfort of a mother's presence through typography and visual composition.",
           renders: [
-            "public/projects/graphic-design/piece-03/piece-03-full-01.webp"
+            "public/projects/graphic-design/class_of_2027.webp"
+          ]
+        },
+        {
+          title: "BS EMC T-Shirt Design",
+          titleFont: "Impact, Archivo, Helvetica, sans-serif",
+          titleColor: "#2b22ee",
+          software: "Canva",
+          type: "book",
+          image: "public/projects/graphic-design/BSEMC_tshirt.webp",
+          description:
+            "A T-shirt design activity for DA 301, where we were tasked with creating merchandise for our program, with designs submitted for voting. I explored the design through mockups and visualizations. Regardless of the final selection, it was a fun exercise in translating our program identity into wearable merchandise.",
+          renders: [
+            "public/projects/graphic-design/BSEMC_tshirt.webp"
+          ]
+        },
+        {
+          title: "COD Birthday",
+          titleFont: "Impact, Archivo, Helvetica, sans-serif",
+          titleColor: "#2b22ee",
+          software: "IbisPaint X",
+          type: "book",
+          image: "public/projects/graphic-design/mcethan.webp",
+          description:
+            "A friend asked me to create a Call of Duty-themed birthday poster for her nephew, featuring a soldier-inspired design. I made this entirely on my phone using ibisPaint X. Working with a small screen and limited tools was challenging, but I managed to put together a design that brought the theme to life.",
+          renders: [
+            "public/projects/graphic-design/mcethan.webp"
+          ]
+        },
+        {
+          title: "Jungle Birthday",
+          titleFont: "Impact, Archivo, Helvetica, sans-serif",
+          titleColor: "#2b22ee",
+          software: "Canva",
+          type: "book",
+          image: "public/projects/graphic-design/gabriel.webp",
+          description:
+            "Another birthday poster commissioned by the same friend, this time with a jungle theme. The design was intended for a physical print. I took it on as a personal creative project, mostly as a way to spend my free time experimenting with poster layouts and themed visuals.",
+          renders: [
+            "public/projects/graphic-design/gabriel.webp"
           ]
         }
       ]
@@ -197,36 +238,112 @@ window.PROJECTS = {
       label: "Illustration",
       items: [
         {
-          title: "Piece 01",
-          software: "Clip Studio Paint",
+          title: "Cut From The Cloth of God",
+          software: "Clip Studio Paint X",
           type: "image",
-          image: "public/projects/illustration/piece-01/piece-01-main.webp",
+          image: "public/projects/illustration/cloth/cut_from_the_cloth_of_god1.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+            "An end-to-end visual development study exploring themes of devotion, isolation, and corrupted holiness. I handled the full creative pipeline—from narrative concepting and reference curation to perspective layout, prop design, and final digital painting. To balance quiet stillness with psychological tension, I used a restrained nocturnal palette punctuated by unnatural red rim-lighting, turning color contrast and framing into the primary drivers of the scene's storytelling.",
           renders: [
-            "public/projects/illustration/piece-01/piece-01-main.webp"
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god1.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god2.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god3.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god4.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god5.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god6.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god7.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god8.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god9.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god10.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god11.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god12.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god13.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god14.webp",
+            "public/projects/illustration/cloth/cut_from_the_cloth_of_god15.webp"
           ]
         },
         {
-          title: "Piece 02",
-          software: "Clip Studio Paint",
+          title: "Nona",
+          software: "Clip Studio Paint X",
           type: "image",
-          image: "public/projects/illustration/piece-02/piece-02-main.webp",
+          image: "public/projects/illustration/nona/nona_framed.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+            "A high-contrast black-and-white final piece from a freehand and digital drawing course featuring an original dystopian anarchist character. Built around raw value contrast, graphic linework, and gritty architectural framing, the illustration focuses on keeping a dense, rebellious silhouette sharp and readable in pure monochrome.",
           renders: [
-            "public/projects/illustration/piece-02/piece-02-main.webp"
+            "public/projects/illustration/nona/nona_framed.webp",
+            "public/projects/illustration/nona/nona_extra.webp"
           ]
         },
         {
-          title: "Piece 03",
-          software: "Clip Studio Paint",
+          title: "Happiness is a Butterfly",
+          software: "Clip Studio Paint X",
           type: "image",
-          image: "public/projects/illustration/piece-03/piece-03-main.webp",
+          image: "public/projects/illustration/butterfly/happiness_is_a_ butterfly_render.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident.",
+            "A digital painting study exploring interior perspective and painterly brushwork through an intimate scene of two figures lying in bed.",
           renders: [
-            "public/projects/illustration/piece-03/piece-03-main.webp"
+            "public/projects/illustration/butterfly/happiness_is_a_ butterfly_render.webp",
+            "public/projects/illustration/butterfly/happiness_is_a_butterfly_sketch_1.webp",
+            "public/projects/illustration/butterfly/happiness_is_a_butterfly_sketch_2.webp",
+            "public/projects/illustration/butterfly/happiness_is_a_butterfly_sketch_3.webp"
+          ]
+        },
+        {
+          title: "Game Anomaly",
+          software: "Clip Studio Paint X",
+          type: "image",
+          pixelArt: true,
+          image: "public/projects/illustration/anomaly/anomaly_framed.webp",
+          description:
+            "A modular 2D pixel-art environment built for an anomaly-detection game. Structured around a strict, non-destructive layer pipeline in Clip Studio Paint, the scene separates base architecture, interactive props, and Multiply/Add lighting passes so environmental anomalies can be toggled cleanly without disrupting scene cohesion.",
+          renders: [
+            "public/projects/illustration/anomaly/anomaly_framed.webp",
+            "public/projects/illustration/anomaly/anomaly_fullscreen.webp",
+            "public/projects/illustration/anomaly/anomaly_screenshot.webp"
+          ]
+        },
+        {
+          title: "Ana",
+          software: "Clip Studio Paint X",
+          type: "image",
+          image: "public/projects/illustration/ana.webp",
+          description:
+            "An analogous color study built around adjacent cool tones—deep violet, soft sky blue, and muted forest green—to establish a cohesive, atmospheric mood. Because closely related hues can easily blend together, the process focused on value separation and edge control, using pale, desaturated skin tones and crisp dark linework to keep the character's features sharp against the cool palette.",
+          renders: [
+            "public/projects/illustration/ana.webp"
+          ]
+        },
+        {
+          title: "Comp",
+          software: "Clip Studio Paint X",
+          type: "image",
+          image: "public/projects/illustration/comp.webp",
+          description:
+            "A complementary color study pairing vibrant cobalt blue with muted chartreuse-yellow to create immediate visual tension and contrast. The process focused on balancing temperature and saturation—using the warm olive-yellow background to push the cool violet-blue hair forward while echoing small yellow accents in the eye makeup and cheek bandage to tie the composition together.",
+          renders: [
+            "public/projects/illustration/comp.webp"
+          ]
+        },
+        {
+          title: "Mono",
+          software: "Clip Studio Paint X",
+          type: "image",
+          image: "public/projects/illustration/mono.webp",
+          description:
+            "A monochromatic color study exploring value hierarchy and mood within a single cool-violet hue family. Without contrasting hues to separate forms, the process focused on pushing tonal range—balancing pale lavender highlights against deep indigo shadows to preserve clear anatomical structure, hair texture, and silhouette readability.",
+          renders: [
+            "public/projects/illustration/mono.webp"
+          ]
+        },
+        {
+          title: "Tetra",
+          software: "Clip Studio Paint X",
+          type: "image",
+          image: "public/projects/illustration/tetra.webp",
+          description:
+            "A tetradic color study balancing four distinct hues—burnt orange, acid green, slate blue, and deep violet—within an expressive character portrait. To prevent the high-saturation palette from overwhelming the composition, the process focused on color dominance and proportion—anchoring the frame with muted slate-blue neutrals while concentrating saturated warm and cool accents around the hair, collar, and patterned clothing.",
+          renders: [
+            "public/projects/illustration/tetra.webp"
           ]
         }
       ]

@@ -58,7 +58,8 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.enableZoom = false;
+  controls.enableZoom = true;
+  controls.zoomSpeed = 0.9;
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI * 0.56;
   controls.minAzimuthAngle = -Math.PI * 0.45;
@@ -98,9 +99,59 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   let hoveredKey = null;
   let computerRoot = null;
   let screenMesh = null;
+  let modelBounds = null;
+  const DESKTOP_SIZE_MULT = 1.32; // adjust desktop computer size here (smaller = bigger computer, larger = smaller)
+  const MOBILE_SIZE_MULT = 1.65;  // adjust mobile (< 640px) computer size here
   const keyStates = [];
   const keyNames = new Set(["key_k", "key_first_o", "key_n", "key_TEXT", "key_last_o"]);
   const audioRef = { ctx: null };
+
+  let defaultDist = 18.5;
+  const defaultTarget = new THREE.Vector3(0, 4.2, 1.5);
+  const defaultCamPos = new THREE.Vector3(0, 5.4, 18.5);
+  let resettingView = false;
+
+  function resetCameraView() {
+    if (!computerRoot) return;
+    resettingView = true;
+  }
+
+  controls.addEventListener("start", () => {
+    resettingView = false;
+  });
+
+  function applyResponsiveFraming(resetAngle = false) {
+    if (!modelBounds) return;
+    const { center, size } = modelBounds;
+    const w = container.clientWidth || 640;
+    const h = container.clientHeight || 520;
+    const aspect = w / h;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+
+    const fitV = (size.y * 0.5) / Math.tan(vFov / 2);
+    const fitH = (size.x * 0.5) / Math.tan(hFov / 2);
+    const mult = w < 640 ? MOBILE_SIZE_MULT : DESKTOP_SIZE_MULT;
+    defaultDist = Math.max(fitV, fitH) * mult + size.z * 0.5;
+
+    controls.minDistance = defaultDist * 0.42;
+    controls.maxDistance = defaultDist * 1.9;
+    defaultTarget.copy(center);
+    defaultCamPos.set(center.x, center.y + size.y * 0.1, center.z + defaultDist);
+
+    if (resetAngle) {
+      controls.target.copy(defaultTarget);
+      camera.position.copy(defaultCamPos);
+    } else {
+      const dir = camera.position.clone().sub(controls.target);
+      const curDist = dir.length() || defaultDist;
+      dir.normalize();
+      if (dir.lengthSq() === 0) dir.set(0, 0.1, 1).normalize();
+      controls.target.copy(defaultTarget);
+      camera.position.copy(controls.target).addScaledVector(dir, curDist);
+    }
+    controls.update();
+  }
 
   function drawScreen(timeSec) {
     const w = screenCanvas.width;
@@ -192,17 +243,17 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
         }
       });
 
-      // Auto-frame camera nicely around computer.glb (matching 3D Art tab scale)
+      // Auto-frame camera responsively around computer.glb (matching 3D Art tab <model-viewer>)
       const box = new THREE.Box3().setFromObject(root);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z);
+      modelBounds = { center, size };
 
       // Adjustable display settings:
-      const DEFAULT_SIZE_DISTANCE = 2.55; // smaller = bigger computer, larger = smaller computer
-      const SHADOW_INTENSITY = 0.10;      // 0 (no shadow) to 1 (darkest shadow)
+      const SHADOW_INTENSITY = 0.10;  // 0 (no shadow) to 1 (darkest shadow)
 
-      // Fit directional shadow frustum & add soft ground contact shadow like <model-viewer shadow-intensity="0.8">
+      // Fit directional shadow frustum & add soft ground contact shadow like <model-viewer>
       const pad = maxDim * 1.1;
       keyLight.target.position.copy(center);
       scene.add(keyLight.target);
@@ -224,9 +275,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
       shadowPlane.receiveShadow = true;
       scene.add(shadowPlane);
 
-      controls.target.copy(center);
-      camera.position.set(center.x, center.y + size.y * 0.1, center.z + maxDim * DEFAULT_SIZE_DISTANCE);
-      controls.update();
+      applyResponsiveFraming(true);
     },
     undefined,
     err => console.error("Failed to load computer.glb:", err)
@@ -316,6 +365,8 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     downX = ev.clientX;
     downY = ev.clientY;
     if (!onModel) return;
+    resettingView = false;
+    ev.stopPropagation();
     const hit = pickTargets();
     if (hit.key) {
       hit.key.press = 1;
@@ -326,13 +377,53 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   renderer.domElement.addEventListener("pointerup", ev => {
     isOrbiting = false;
     updatePointer(ev);
-    syncZone();
+    const onModel = syncZone();
     if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 6) return;
+    if (!onModel) {
+      resetCameraView();
+      return;
+    }
     const hit = pickTargets();
     if (hit.screen && typeof onOpenAbout === "function") {
       onOpenAbout();
     }
   });
+
+  let docDown = null;
+  document.addEventListener("pointerdown", ev => {
+    if (ev.target === renderer.domElement) {
+      docDown = null;
+      return;
+    }
+    if (ev.target.closest("button, a, input, select, textarea, .fs-viewer, .win95-win")) {
+      docDown = null;
+      return;
+    }
+    docDown = { x: ev.clientX, y: ev.clientY };
+  });
+
+  document.addEventListener("pointerup", ev => {
+    if (!docDown) return;
+    const { x, y } = docDown;
+    docDown = null;
+    if (Math.hypot(ev.clientX - x, ev.clientY - y) <= 6) {
+      resetCameraView();
+    }
+  });
+
+  // Reset to default size & rotation when scrolling outside the model or scrolling the page
+  renderer.domElement.addEventListener(
+    "wheel",
+    () => {
+      if (!controls.enabled) resetCameraView();
+    },
+    { passive: true }
+  );
+  const scrollHost = container.closest(".view-work");
+  if (scrollHost) {
+    scrollHost.addEventListener("scroll", resetCameraView, { passive: true });
+  }
+  window.addEventListener("scroll", resetCameraView, { passive: true });
 
   // Resize observer
   const ro = new ResizeObserver(() => {
@@ -342,6 +433,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    applyResponsiveFraming(false);
   });
   ro.observe(container);
 
@@ -366,6 +458,16 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
       if (k.press < 0.01) k.press = 0;
       k.obj.position.y = k.baseY + k.offset;
     });
+
+    if (resettingView) {
+      camera.position.lerp(defaultCamPos, 0.14);
+      controls.target.lerp(defaultTarget, 0.14);
+      if (camera.position.distanceTo(defaultCamPos) < 0.005 && controls.target.distanceTo(defaultTarget) < 0.005) {
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultTarget);
+        resettingView = false;
+      }
+    }
 
     controls.update();
     renderer.render(scene, camera);

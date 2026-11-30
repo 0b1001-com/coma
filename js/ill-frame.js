@@ -1,0 +1,481 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+window.initIllustrationFrame = function initIllustrationFrame(container, items, initialIdx, onSelect, onSwipe) {
+  if (!container || !items || !items.length) return null;
+
+  const scene = new THREE.Scene();
+  const width = container.clientWidth || 760;
+  const height = container.clientHeight || 480;
+
+  const camera = new THREE.PerspectiveCamera(30, width / height, 0.05, 40);
+  camera.position.set(0, 0, 1.35);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(width, height);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  container.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.78;
+  pmrem.dispose();
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.enableZoom = true;
+  controls.zoomSpeed = 0.9;
+  controls.minPolarAngle = Math.PI * 0.26;
+  controls.maxPolarAngle = Math.PI * 0.70;
+  controls.minAzimuthAngle = -Math.PI * 0.36;
+  controls.maxAzimuthAngle = Math.PI * 0.36;
+  controls.enabled = false;
+
+  // Overhead studio lighting & soft ground contact shadow matching 3D Art <model-viewer>
+  scene.add(new THREE.HemisphereLight(0xf6f8ff, 0xc8ccd8, 0.22));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.6);
+  keyLight.position.set(0, 2.6, 0.25);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.radius = 44;
+  keyLight.shadow.blurSamples = 16;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.015;
+  keyLight.shadow.camera.left = -0.75;
+  keyLight.shadow.camera.right = 0.75;
+  keyLight.shadow.camera.top = 0.75;
+  keyLight.shadow.camera.bottom = -0.75;
+  keyLight.shadow.camera.near = 0.05;
+  keyLight.shadow.camera.far = 5;
+  keyLight.shadow.camera.updateProjectionMatrix();
+  scene.add(keyLight);
+
+  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.16 });
+  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), shadowMat);
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.set(0, -0.2, 0);
+  shadowPlane.receiveShadow = true;
+  scene.add(shadowPlane);
+
+  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const texLoader = new THREE.TextureLoader();
+  const texCache = new Map();
+
+  const frameGroup = new THREE.Group();
+  scene.add(frameGroup);
+
+  // Matboard + untouched sRGB artwork plane + solid dark backing
+  const matMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f3ef,
+    roughness: 0.88,
+    metalness: 0.0
+  });
+  const matMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matMat);
+  frameGroup.add(matMesh);
+
+  const artMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    toneMapped: false
+  });
+  const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), artMat);
+  frameGroup.add(artMesh);
+
+  const backMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a1a,
+    roughness: 0.9,
+    metalness: 0.0
+  });
+  const backMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), backMat);
+  backMesh.rotation.y = Math.PI;
+  frameGroup.add(backMesh);
+
+  const DEFAULT_SIZE_MULT = 2.65; // adjust desktop default illustration size here (smaller = bigger painting, larger = smaller)
+  const MOBILE_SIZE_MULT = 1.25;  // adjust mobile (< 640px) default illustration size here
+  const MOBILE_PORTRAIT_Y = 0.08;   // adjust mobile portrait vertical position here (higher = higher on screen)
+  const MOBILE_LANDSCAPE_Y = 0.03;  // adjust mobile landscape vertical position here (higher = higher on screen)
+  const MOBILE_PORTRAIT_GAP = 16;   // px gap below portrait frame on mobile
+  const MOBILE_LANDSCAPE_GAP = 16;  // px gap below landscape frame on mobile
+  const SHADOW_INTENSITY = 0.16;    // adjust frame shadow intensity here (0 = no shadow, 1 = darkest shadow)
+  shadowMat.opacity = SHADOW_INTENSITY;
+  let defaultDist = 1.45;
+  const defaultTarget = new THREE.Vector3(0, 0, 0);
+  const defaultCamPos = new THREE.Vector3(0, 0, 1.45);
+  let resettingView = false;
+
+  let portraitModel = null;
+  let landscapeModel = null;
+  let curIdx = initialIdx;
+  let curAspect = 1.0;
+  let frameW = 0.54;
+  let frameH = 0.355;
+
+  // Slide-to-center transition state (smoothly glides in from the clicked side)
+  let slideActive = false;
+  let slideStart = 0;
+  let slideFromX = 0;
+  const SLIDE_MS = 650;
+
+  function prepModel(gltf) {
+    const root = gltf.scene;
+    const box = new THREE.Box3().setFromObject(root);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    root.position.sub(center);
+    root.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+    root.visible = false;
+    frameGroup.add(root);
+    return { root, size };
+  }
+
+  function layoutActiveFrame(aspect) {
+    curAspect = Math.max(0.35, Math.min(2.6, aspect || 1.0));
+    const isPortrait = curAspect < 1.0;
+    const active = isPortrait ? (portraitModel || landscapeModel) : (landscapeModel || portraitModel);
+
+    if (portraitModel) portraitModel.root.visible = active === portraitModel;
+    if (landscapeModel) landscapeModel.root.visible = active === landscapeModel;
+
+    frameW = active ? active.size.x : (isPortrait ? 0.274 : 0.54);
+    frameH = active ? active.size.y : 0.355;
+
+    // Frame molding margin is ~0.032 on each side; fit artwork cleanly inside opening without cropping
+    const openW = Math.max(0.08, frameW - 0.056);
+    const openH = Math.max(0.08, frameH - 0.056);
+
+    let artW = openW;
+    let artH = openW / curAspect;
+    if (artH > openH) {
+      artH = openH;
+      artW = openH * curAspect;
+    }
+
+    matMesh.scale.set(openW + 0.016, openH + 0.016, 1);
+    matMesh.position.set(0, 0, -0.012);
+
+    artMesh.scale.set(artW, artH, 1);
+    artMesh.position.set(0, 0, -0.008);
+
+    backMesh.scale.set(frameW - 0.012, frameH - 0.012, 1);
+    backMesh.position.set(0, 0, -0.02);
+    backMesh.castShadow = true;
+
+    const w = container.clientWidth || 760;
+    const isMobile = w <= 768;
+    const isLandscape = curAspect >= 1.0;
+    frameGroup.position.y = isMobile ? (isLandscape ? MOBILE_LANDSCAPE_Y : MOBILE_PORTRAIT_Y) : 0;
+    shadowPlane.position.set(0, frameGroup.position.y - (frameH * 0.5 + 0.025), 0);
+
+    updateFraming(true);
+  }
+
+  function loadItemTexture(idx) {
+    const item = items[idx];
+    if (!item) return;
+
+    const applyTex = tex => {
+      if (idx !== curIdx) return;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      if (item.pixelArt) {
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+      } else {
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+      }
+      tex.needsUpdate = true;
+      artMat.map = tex;
+      artMat.needsUpdate = true;
+      const iw = tex.image && (tex.image.naturalWidth || tex.image.width);
+      const ih = tex.image && (tex.image.naturalHeight || tex.image.height);
+      if (iw && ih) layoutActiveFrame(iw / ih);
+    };
+
+    if (texCache.has(item.image)) {
+      applyTex(texCache.get(item.image));
+      return;
+    }
+
+    texLoader.load(item.image, tex => {
+      texCache.set(item.image, tex);
+      applyTex(tex);
+    });
+  }
+
+  const loader = new GLTFLoader();
+  loader.load(
+    "public/models/frame_portrait.glb",
+    gltf => {
+      portraitModel = prepModel(gltf);
+      layoutActiveFrame(curAspect);
+    },
+    undefined,
+    err => console.error("Failed to load frame_portrait.glb:", err)
+  );
+  loader.load(
+    "public/models/frame_landscape.glb",
+    gltf => {
+      landscapeModel = prepModel(gltf);
+      layoutActiveFrame(curAspect);
+    },
+    undefined,
+    err => console.error("Failed to load frame_landscape.glb:", err)
+  );
+
+  layoutActiveFrame(curAspect);
+  loadItemTexture(curIdx);
+
+  function resetCameraView() {
+    resettingView = true;
+  }
+
+  controls.addEventListener("start", () => {
+    resettingView = false;
+  });
+
+  function updateFraming(resetAngle = false) {
+    const w = container.clientWidth || 760;
+    const h = container.clientHeight || 480;
+    camera.aspect = w / h;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+    const fitV = (frameH * 0.5) / Math.tan(vFov / 2);
+    const fitH = (frameW * 0.5) / Math.tan(hFov / 2);
+    const mult = w < 640 ? MOBILE_SIZE_MULT : DEFAULT_SIZE_MULT;
+    defaultDist = w < 640 ? Math.max(fitV * 2.45, fitH * mult) : Math.max(fitV, fitH) * mult;
+
+    const isMobile = w <= 768;
+    const isLandscape = curAspect >= 1.0;
+    frameGroup.position.y = isMobile ? (isLandscape ? MOBILE_LANDSCAPE_Y : MOBILE_PORTRAIT_Y) : 0;
+    shadowPlane.position.set(0, frameGroup.position.y - (frameH * 0.5 + 0.025), 0);
+
+    controls.enableRotate = !isMobile;
+    controls.minDistance = defaultDist * (isMobile ? 0.45 : 0.58);
+    controls.maxDistance = defaultDist * 1.9;
+    defaultTarget.set(0, frameGroup.position.y, 0);
+    defaultCamPos.set(0, frameGroup.position.y, defaultDist);
+
+    if (resetAngle) {
+      controls.target.copy(defaultTarget);
+      camera.position.copy(defaultCamPos);
+    } else {
+      const dir = camera.position.clone().sub(controls.target);
+      const curDist = dir.length() || defaultDist;
+      dir.normalize();
+      if (dir.lengthSq() === 0) dir.set(0, 0, 1).normalize();
+      controls.target.copy(defaultTarget);
+      camera.position.copy(controls.target).addScaledVector(dir, curDist);
+    }
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    controls.update();
+
+    // Keep exact consistent gap between bottom of frame and mobile guide for both portrait and landscape
+    const secEl = container.closest(".section-illustration");
+    if (secEl && container.clientWidth > 0 && container.clientHeight > 0) {
+      if (isMobile) {
+        camera.updateMatrixWorld(true);
+        camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+        const botPt = new THREE.Vector3(0, frameGroup.position.y - frameH * 0.5, 0);
+        botPt.project(camera);
+        const bottomPx = Math.round(((1 - botPt.y) * 0.5) * h);
+        const gap = isLandscape ? MOBILE_LANDSCAPE_GAP : MOBILE_PORTRAIT_GAP;
+        secEl.style.setProperty("--ill-mobile-top", `${Math.max(180, bottomPx + gap)}px`);
+      } else {
+        secEl.style.removeProperty("--ill-mobile-top");
+      }
+    }
+  }
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let isOrbiting = false;
+  let downX = 0;
+  let downY = 0;
+
+  function updatePointer(ev) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+  }
+
+  function isPointerOnFrame() {
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObject(frameGroup, true).length > 0;
+  }
+
+  function syncZone() {
+    const inside = isOrbiting || isPointerOnFrame();
+    controls.enabled = inside;
+    container.classList.toggle("is-outside-zone", !inside);
+    return inside;
+  }
+
+  renderer.domElement.addEventListener("pointermove", ev => {
+    updatePointer(ev);
+    const inside = syncZone();
+    if (isOrbiting) {
+      renderer.domElement.style.cursor = "grabbing";
+    } else if (inside) {
+      renderer.domElement.style.cursor = "grab";
+    } else {
+      renderer.domElement.style.cursor = "default";
+    }
+  });
+
+  renderer.domElement.addEventListener("pointerleave", () => {
+    if (!isOrbiting) {
+      controls.enabled = false;
+      container.classList.add("is-outside-zone");
+    }
+    renderer.domElement.style.cursor = "default";
+  });
+
+  let activeTouches = 0;
+  renderer.domElement.addEventListener("touchstart", ev => {
+    activeTouches = ev.touches.length;
+    if (activeTouches >= 2) {
+      controls.enabled = true;
+      container.classList.remove("is-outside-zone");
+      resettingView = false;
+    }
+  }, { passive: true });
+  renderer.domElement.addEventListener("touchend", ev => {
+    activeTouches = ev.touches.length;
+  }, { passive: true });
+
+  renderer.domElement.addEventListener("pointerdown", ev => {
+    updatePointer(ev);
+    const onFrame = isPointerOnFrame();
+    const isMobile = (container.clientWidth || 760) <= 768;
+    isOrbiting = isMobile ? activeTouches >= 2 : onFrame;
+    syncZone();
+    downX = ev.clientX;
+    downY = ev.clientY;
+    if (isOrbiting) {
+      resettingView = false;
+      ev.stopPropagation();
+      renderer.domElement.style.cursor = "grabbing";
+    } else if (isMobile) {
+      ev.stopPropagation();
+    }
+  });
+
+  renderer.domElement.addEventListener("pointerup", ev => {
+    const wasOrbiting = isOrbiting;
+    isOrbiting = false;
+    updatePointer(ev);
+    const onFrame = syncZone();
+    const isMobile = (container.clientWidth || 760) <= 768;
+    renderer.domElement.style.cursor = onFrame && !isMobile ? "grab" : "default";
+    const dx = ev.clientX - downX;
+    const dy = ev.clientY - downY;
+    if (isMobile && !wasOrbiting && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+      if (typeof onSwipe === "function") onSwipe(dx < 0 ? 1 : -1);
+      return;
+    }
+    if (Math.hypot(dx, dy) > 6) return;
+    if (!wasOrbiting && !onFrame) {
+      resetCameraView();
+    }
+  });
+
+  let docDown = null;
+  document.addEventListener("pointerdown", ev => {
+    if (ev.target === renderer.domElement) {
+      docDown = null;
+      return;
+    }
+    if (ev.target.closest("button, a, input, select, textarea, .fs-viewer, .ill-item")) {
+      docDown = null;
+      return;
+    }
+    docDown = { x: ev.clientX, y: ev.clientY };
+  });
+
+  document.addEventListener("pointerup", ev => {
+    if (!docDown) return;
+    const { x, y } = docDown;
+    docDown = null;
+    if (Math.hypot(ev.clientX - x, ev.clientY - y) <= 6) {
+      resetCameraView();
+    }
+  });
+
+  renderer.domElement.addEventListener(
+    "wheel",
+    () => {
+      if (!controls.enabled) resetCameraView();
+    },
+    { passive: true }
+  );
+  const scrollHost = container.closest(".view-work");
+  if (scrollHost) {
+    scrollHost.addEventListener("scroll", resetCameraView, { passive: true });
+  }
+  window.addEventListener("scroll", resetCameraView, { passive: true });
+
+  const ro = new ResizeObserver(() => updateFraming(false));
+  ro.observe(container);
+  updateFraming(true);
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    if (slideActive) {
+      const raw = Math.min(1, (now - slideStart) / SLIDE_MS);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      frameGroup.position.x = slideFromX * (1 - eased);
+      const s = 0.78 + 0.22 * eased;
+      frameGroup.scale.set(s, s, s);
+      if (raw >= 1) {
+        slideActive = false;
+        frameGroup.position.x = 0;
+        frameGroup.scale.set(1, 1, 1);
+      }
+    }
+    if (resettingView) {
+      camera.position.lerp(defaultCamPos, 0.14);
+      controls.target.lerp(defaultTarget, 0.14);
+      if (camera.position.distanceTo(defaultCamPos) < 0.004 && controls.target.distanceTo(defaultTarget) < 0.004) {
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultTarget);
+        resettingView = false;
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+
+  return {
+    setIndex(idx, dir = 0) {
+      const next = ((idx % items.length) + items.length) % items.length;
+      if (next === curIdx) return;
+      curIdx = next;
+      if (dir !== 0) {
+        slideActive = true;
+        slideStart = performance.now();
+        slideFromX = (dir > 0 ? 1 : -1) * 0.55;
+        frameGroup.position.x = slideFromX;
+        frameGroup.scale.set(0.78, 0.78, 0.78);
+      }
+      loadItemTexture(curIdx);
+      if (typeof onSelect === "function") onSelect(curIdx);
+    },
+    getIndex: () => curIdx
+  };
+};

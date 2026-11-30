@@ -180,41 +180,92 @@
         if (key === "features") return getSectionHTML("features");
         if (key === "contribution") return getSectionHTML("contribution");
         if (key === "collaborators") {
-          return `<ul class="win-collab">${(g.collaborators || []).map(n => `<li>${n}</li>`).join("")}</ul>`;
+          const head = g.copyright || "Ravcynolkir c. 2026";
+          return `<div class="win-collab-list"><p class="win-collab-head win-red-u">${head}</p>${(g.collaborators || []).map(n => `<p class="win-collab-name">${n}</p>`).join("")}</div>`;
         }
         if (key === "gallery") {
+          const imgs = g.gallery || [];
+          let curIdx = 0;
+
           const wrap = el("div", "win-gallery");
-          (g.gallery || []).forEach((src, idx) => {
-            const im = el("img");
-            im.src = src;
-            im.alt = `${g.title} screenshot ${idx + 1}`;
-            im.tabIndex = 0;
-            im.addEventListener("click", () => openViewer(g.gallery, idx, im));
-            im.addEventListener("keydown", e => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                openViewer(g.gallery, idx, im);
-              }
-            });
-            wrap.append(im);
+          const topBar = el("div", "win-gallery-top");
+          const counter = el("span", "win-gallery-count");
+          const fsBtn = el("button", "win-gallery-fs", "View Full Screen [ ]");
+          fsBtn.type = "button";
+          fsBtn.addEventListener("click", () => openViewer(imgs, curIdx, fsBtn));
+          topBar.append(counter, fsBtn);
+
+          const stage = el("div", "win-gallery-stage");
+          const prevBtn = el("button", "win-gallery-nav", "‹");
+          prevBtn.type = "button";
+          prevBtn.setAttribute("aria-label", "Previous screenshot");
+
+          const im = el("img");
+          im.tabIndex = 0;
+          im.addEventListener("click", () => openViewer(imgs, curIdx, im));
+          im.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openViewer(imgs, curIdx, im);
+            }
           });
+
+          const nextBtn = el("button", "win-gallery-nav", "›");
+          nextBtn.type = "button";
+          nextBtn.setAttribute("aria-label", "Next screenshot");
+
+          function renderSlide() {
+            if (!imgs.length) return;
+            im.src = imgs[curIdx];
+            im.alt = `${g.title} screenshot ${curIdx + 1}`;
+            counter.textContent = `${curIdx + 1} / ${imgs.length}`;
+          }
+
+          prevBtn.addEventListener("click", () => {
+            curIdx = (curIdx - 1 + imgs.length) % imgs.length;
+            renderSlide();
+          });
+          nextBtn.addEventListener("click", () => {
+            curIdx = (curIdx + 1) % imgs.length;
+            renderSlide();
+          });
+
+          renderSlide();
+          stage.append(prevBtn, im, nextBtn);
+          wrap.append(topBar, stage);
           return wrap;
         }
         return "";
       }
 
+      function clampWinPos(win) {
+        const dw = desktop.clientWidth;
+        const dh = desktop.clientHeight;
+        const ww = win.offsetWidth;
+        const wh = win.offsetHeight;
+        const maxL = Math.max(0, dw - ww);
+        const maxT = Math.max(0, dh - wh);
+        const curL = parseFloat(win.style.left);
+        const curT = parseFloat(win.style.top);
+        if (!Number.isNaN(curL)) win.style.left = `${Math.max(0, Math.min(maxL, curL))}px`;
+        if (!Number.isNaN(curT)) win.style.top = `${Math.max(0, Math.min(maxT, curT))}px`;
+      }
+
+      window.addEventListener("resize", () => {
+        openWindows.forEach(w => clampWinPos(w));
+      });
+
       function openWin95(key, title, iconSrc) {
         if (openWindows.has(key)) {
           const existing = openWindows.get(key);
           existing.style.zIndex = String(++winZ);
+          clampWinPos(existing);
           return;
         }
 
         const win = el("div", "win95-win");
         win.dataset.winKey = key;
         const offsetIdx = openWindows.size;
-        win.style.left = `${Math.min(52, 18 + offsetIdx * 4)}%`;
-        win.style.top = `${Math.min(42, 16 + offsetIdx * 5)}%`;
         win.style.zIndex = String(++winZ);
 
         const bar = el("div", "win95-titlebar");
@@ -286,6 +337,21 @@
 
         win.append(bar, body);
         winLayer.append(win);
+
+        const dw = desktop.clientWidth;
+        const dh = desktop.clientHeight;
+        const ww = win.offsetWidth;
+        const wh = win.offsetHeight;
+        const initL = window.innerWidth <= 640
+          ? Math.max(0, (dw - ww) / 2)
+          : Math.max(0, Math.min(dw - ww, dw * 0.18 + offsetIdx * 24));
+        const initT = window.innerWidth <= 640
+          ? Math.max(8, (dh - wh) * 0.25 + offsetIdx * 16)
+          : Math.max(0, Math.min(dh - wh, dh * 0.14 + offsetIdx * 24));
+        win.style.left = `${initL}px`;
+        win.style.top = `${initT}px`;
+        clampWinPos(win);
+
         openWindows.set(key, win);
       }
 
@@ -351,59 +417,314 @@
 
     if (cat.id === "graphic-design") {
       sec.classList.add("section-graphic");
-      const layout = el("div", "gd-layout");
-      const left = el("div", "gd-left");
-      const stack = el("div", "gd-stack");
+      const wrap = el("div", "gd-book-wrap");
+      const stage = el("div", "gd-book-stage");
 
-      cat.items.forEach(it => {
-        const card = el("div", "gd-card");
-        const img = el("img");
-        img.src = it.image;
-        img.alt = it.title;
-        card.append(img);
-        stack.append(card);
+      // Mobile single-page FlipHTML5-style diagonal curl view + title & description below
+      const mobileBook = el("div", "gd-mobile-book");
+      const mobilePage = el("div", "gd-mobile-page");
+      const mobileUnder = el("img", "gd-mobile-under");
+      mobileUnder.alt = "";
+      const mobileCanvas = document.createElement("canvas");
+      mobileCanvas.className = "gd-mobile-curl-canvas";
+      mobilePage.append(mobileUnder, mobileCanvas);
+
+      const mobileMeta = el("div", "gd-mobile-meta");
+      const mobileTitle = el("h3", "gd-mobile-title");
+      const mobileDesc = el("p", "gd-mobile-desc");
+      const mobileHint = el("span", "gd-mobile-hint", "(drag or tap page to flip)");
+      mobileMeta.append(mobileTitle, mobileDesc);
+      mobileBook.append(mobilePage, mobileMeta, mobileHint);
+
+      const mImgCache = new Map();
+      const getCachedImg = src => {
+        if (mImgCache.has(src)) return mImgCache.get(src);
+        const im = new Image();
+        im.src = src;
+        mImgCache.set(src, im);
+        return im;
+      };
+      cat.items.forEach(it => getCachedImg(it.image));
+
+      const renderMobileBook = () => {
+        const item = cat.items[state.idx[cat.id]];
+        if (!item) return;
+        mobileUnder.src = item.image;
+        mobileUnder.alt = `${item.title} poster`;
+        mobileCanvas.style.display = "none";
+        mobileTitle.textContent = item.title;
+        mobileTitle.style.fontFamily = item.titleFont || "";
+        mobileTitle.style.fontWeight = item.titleFont ? "400" : "";
+        mobileTitle.style.color = item.titleColor || "";
+        mobileDesc.textContent = item.description || "";
+      };
+
+      let mFlipping = false;
+      let mDragging = false;
+      let mDownX = 0;
+      let mDownY = 0;
+      let mDir = 1;
+      let mProgress = 0;
+
+      const drawCoverImg = (ctx, img, w, h) => {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      };
+
+      // FlipHTML5-style diagonal corner/edge peel with cylindrical curl shading & mirrored backface
+      const applyMobileCurl = (progress, dir) => {
+        const p = Math.max(0, Math.min(1, progress));
+        if (p <= 0.002) {
+          mobileCanvas.style.display = "none";
+          return;
+        }
+        const w = mobilePage.clientWidth || 320;
+        const h = mobilePage.clientHeight || 454;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (mobileCanvas.width !== Math.round(w * dpr) || mobileCanvas.height !== Math.round(h * dpr)) {
+          mobileCanvas.width = Math.round(w * dpr);
+          mobileCanvas.height = Math.round(h * dpr);
+        }
+        mobileCanvas.style.display = "block";
+        const ctx = mobileCanvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const curItem = cat.items[state.idx[cat.id]];
+        const nextIdx = (state.idx[cat.id] + dir + cat.items.length) % cat.items.length;
+        const nextItem = cat.items[nextIdx];
+        const curImg = getCachedImg(curItem.image);
+        const nextImg = getCachedImg(nextItem.image);
+
+        // 1. Draw revealed next page underneath
+        drawCoverImg(ctx, nextImg, w, h);
+
+        // Diagonal fold line: sweeps across page with slight ~14deg tilt like FlipHTML5
+        const t = p;
+        const tilt = h * 0.24 * Math.sin(t * Math.PI * 0.9 + 0.15);
+        const foldX = dir > 0 ? w * (1 - 1.28 * t) : w * (1.28 * t);
+        const ax = foldX + (dir > 0 ? tilt * 0.25 : -tilt * 0.25);
+        const ay = 0;
+        const bx = foldX - (dir > 0 ? tilt * 0.65 : -tilt * 0.65);
+        const by = h;
+
+        // Unit normal pointing toward the peeled/revealed side
+        const dx = bx - ax;
+        const dy = by - ay;
+        const len = Math.hypot(dx, dy) || 1;
+        let nx = -dy / len;
+        let ny = dx / len;
+        if ((dir > 0 && nx < 0) || (dir < 0 && nx > 0)) {
+          nx = -nx;
+          ny = -ny;
+        }
+
+        // 2. Soft drop shadow cast by the curling flap onto the revealed page
+        ctx.save();
+        const dropGrad = ctx.createLinearGradient(ax, ay, ax + nx * 42, ay + ny * 42);
+        dropGrad.addColorStop(0, "rgba(0,0,0,0.34)");
+        dropGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = dropGrad;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.lineTo(bx + nx * 50, by + ny * 50);
+        ctx.lineTo(ax + nx * 50, ay + ny * 50);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Draw current page clipped to the unpeeled side of the fold
+        ctx.save();
+        ctx.beginPath();
+        if (dir > 0) {
+          ctx.moveTo(-w, -h);
+          ctx.lineTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(-w, h * 2);
+        } else {
+          ctx.moveTo(w * 2, -h);
+          ctx.lineTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(w * 2, h * 2);
+        }
+        ctx.closePath();
+        ctx.clip();
+        drawCoverImg(ctx, curImg, w, h);
+        ctx.restore();
+
+        // 4. Reflect the peeled corner across the fold line to draw the curling backface flap
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.beginPath();
+        if (dir > 0) {
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(-w, h * 2);
+          ctx.lineTo(-w, -h);
+        } else {
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(w * 2, h * 2);
+          ctx.lineTo(w * 2, -h);
+        }
+        ctx.closePath();
+        ctx.clip();
+
+        // Reflect transformation across line (ax, ay) -> (bx, by)
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(angle);
+        ctx.scale(1, -1);
+        ctx.rotate(-angle);
+        ctx.translate(-ax, -ay);
+
+        // Clip reflected image to the original page rectangle [0..w, 0..h]
+        ctx.beginPath();
+        ctx.rect(0, 0, w, h);
+        ctx.clip();
+        drawCoverImg(ctx, curImg, w, h);
+
+        // Translucent frosted paper wash on backface
+        ctx.fillStyle = "rgba(235, 240, 250, 0.72)";
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+
+        // 5. Cylindrical highlight & shadow along the diagonal curl
+        const curlW = Math.min(w * 0.42, 130);
+        const curlGrad = ctx.createLinearGradient(ax, ay, ax - nx * curlW, ay - ny * curlW);
+        curlGrad.addColorStop(0, "rgba(0,0,0,0.22)");
+        curlGrad.addColorStop(0.28, "rgba(255,255,255,0.48)");
+        curlGrad.addColorStop(0.62, "rgba(210,220,238,0.18)");
+        curlGrad.addColorStop(1, "rgba(0,0,0,0.08)");
+        ctx.fillStyle = curlGrad;
+        ctx.fillRect(-w, -h, w * 3, h * 3);
+
+        ctx.restore();
+        ctx.restore();
+      };
+
+      const animateMobileCurl = (fromP, toP, dir, commit) => {
+        mFlipping = true;
+        const dur = 760;
+        const start = performance.now();
+        const step = now => {
+          const raw = Math.min(1, (now - start) / dur);
+          const eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+          const p = fromP + (toP - fromP) * eased;
+          applyMobileCurl(p, dir);
+          if (raw < 1) {
+            requestAnimationFrame(step);
+          } else {
+            mFlipping = false;
+            if (commit) {
+              state.idx[cat.id] = (state.idx[cat.id] + dir + cat.items.length) % cat.items.length;
+              if (state.view === "work" && state.activeSection === cat.id) {
+                updateTopBar();
+              }
+            }
+            renderMobileBook();
+          }
+        };
+        requestAnimationFrame(step);
+      };
+
+      mobilePage.addEventListener("pointerdown", e => {
+        if (mFlipping || cat.items.length <= 1) return;
+        mDragging = true;
+        mDownX = e.clientX;
+        mDownY = e.clientY;
+        mProgress = 0;
+        mDir = 1;
+        e.stopPropagation();
       });
-      left.append(stack);
 
+      mobilePage.addEventListener("pointermove", e => {
+        if (!mDragging || mFlipping) return;
+        const dx = e.clientX - mDownX;
+        const dy = e.clientY - mDownY;
+        if (Math.abs(dx) < 8 || Math.abs(dy) > Math.abs(dx) * 1.4) return;
+        const dir = dx < 0 ? 1 : -1;
+        if (dir !== mDir || mProgress === 0) {
+          mDir = dir;
+        }
+        const w = mobilePage.clientWidth || 320;
+        mProgress = Math.max(0, Math.min(1, Math.abs(dx) / (w * 0.78)));
+        applyMobileCurl(mProgress, mDir);
+      });
+
+      const finishMobileDrag = e => {
+        if (!mDragging) return;
+        mDragging = false;
+        const dx = e.clientX - mDownX;
+        const dy = e.clientY - mDownY;
+        if (mProgress > 0.04) {
+          const commit = mProgress > 0.22;
+          animateMobileCurl(mProgress, commit ? 1 : 0, mDir, commit);
+          return;
+        }
+        if (Math.hypot(dx, dy) <= 8) {
+          const rect = mobilePage.getBoundingClientRect();
+          const dir = e.clientX - rect.left >= rect.width * 0.4 ? 1 : -1;
+          animateMobileCurl(0, 1, dir, true);
+        }
+      };
+
+      mobilePage.addEventListener("pointerup", finishMobileDrag);
+      mobilePage.addEventListener("pointercancel", finishMobileDrag);
+      renderMobileBook();
+
+      const foot = el("div", "gd-book-foot");
       const viewBtn = el("button", "open", "View Full Screen [ ]");
       viewBtn.type = "button";
       viewBtn.addEventListener("click", () => {
         const item = cat.items[state.idx[cat.id]];
         openViewer(item.renders, 0, viewBtn);
       });
-      left.append(viewBtn);
+      const hint = el("span", "gd-book-hint", "(left drag: rotate  ·  scroll: zoom  ·  click page: flip)");
+      foot.append(viewBtn, hint);
 
-      const right = el("div", "gd-right");
-      const desc = el("p", "desc");
-      right.append(desc);
-      if (cat.items.length > 1) {
-        const arrows = el("div", "arrows", '<button type="button" data-d="-1">Prev</button><button type="button" data-d="1">Next</button>');
-        arrows.addEventListener("click", e => {
-          const d = e.target.closest("button")?.dataset.d;
-          if (d) shiftCarousel(cat, Number(d));
-        });
-        right.append(arrows);
-      }
-
-      layout.append(left, right);
-      sec.append(layout);
+      wrap.append(stage, mobileBook, foot);
+      sec.append(wrap);
       viewWork.append(sec);
-      renderCarousel(cat);
+
+      const bootBook = () => {
+        if (typeof window.initGraphicBook === "function") {
+          window.initGraphicBook(stage, cat.items, state.idx[cat.id], nextIdx => {
+            state.idx[cat.id] = nextIdx;
+            renderMobileBook();
+            if (state.view === "work" && state.activeSection === cat.id) {
+              updateTopBar();
+            }
+          });
+          return true;
+        }
+        return false;
+      };
+      if (!bootBook()) {
+        window.addEventListener("load", bootBook, { once: true });
+      }
       return;
     }
 
     if (cat.id === "illustration") {
       sec.classList.add("section-illustration");
       const head = el("div", "ill-head");
-      const desc = el("p", "desc");
       const viewBtn = el("button", "open", "View Full Screen [ ]");
       viewBtn.type = "button";
       viewBtn.addEventListener("click", () => {
         const item = cat.items[state.idx[cat.id]];
         openViewer(item.renders, 0, viewBtn);
       });
-      head.append(desc, viewBtn);
+      const guide = el("p", "ill-guide", "(left drag: rotate  ·  scroll: zoom  ·  click side frames: switch)");
+      head.append(viewBtn, guide);
 
+      const stageWrap = el("div", "ill-stage-wrap");
+      const frameStage = el("div", "ill-frame-stage");
       const stage = el("div", "ill-stage");
       cat.items.forEach(it => {
         const card = el("div", "ill-item");
@@ -413,18 +734,105 @@
         card.append(img);
         stage.append(card);
       });
+      stageWrap.append(stage, frameStage);
 
-      sec.append(head, stage);
-      if (cat.items.length > 1) {
-        const arrows = el("div", "arrows", '<button type="button" data-d="-1">Prev</button><button type="button" data-d="1">Next</button>');
-        arrows.addEventListener("click", e => {
-          const d = e.target.closest("button")?.dataset.d;
-          if (d) shiftCarousel(cat, Number(d));
-        });
-        sec.append(arrows);
-      }
+      // Mobile Instagram-style horizontal swipe gallery (no blur/transparency)
+      const mobileSwipe = el("div", "ill-mobile-swipe");
+      const mobileTrack = el("div", "ill-mobile-track");
+      cat.items.forEach(it => {
+        const slide = el("div", "ill-mobile-slide");
+        const frameBox = el("div", `ill-mobile-frame${it.pixelArt ? " is-pixel" : ""}`);
+        const img = el("img");
+        img.src = it.image;
+        img.alt = it.title;
+        frameBox.append(img);
+        slide.append(frameBox);
+        mobileTrack.append(slide);
+      });
+      mobileSwipe.append(mobileTrack);
+
+      let mDownX = 0;
+      let mDownY = 0;
+      let mDragging = false;
+      let mDragDx = 0;
+
+      const updateMobileTrack = (dx = 0, animate = true) => {
+        const w = mobileSwipe.clientWidth || 320;
+        const offset = -state.idx[cat.id] * w + dx;
+        mobileTrack.style.transition = animate ? "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+        mobileTrack.style.transform = `translate3d(${offset}px, 0, 0)`;
+      };
+
+      mobileSwipe.addEventListener("pointerdown", e => {
+        mDragging = true;
+        mDownX = e.clientX;
+        mDownY = e.clientY;
+        mDragDx = 0;
+        mobileTrack.style.transition = "none";
+        e.stopPropagation();
+      });
+
+      mobileSwipe.addEventListener("pointermove", e => {
+        if (!mDragging) return;
+        const dx = e.clientX - mDownX;
+        const dy = e.clientY - mDownY;
+        if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(mDragDx) < 8) return;
+        mDragDx = dx;
+        updateMobileTrack(dx, false);
+      });
+
+      const endMobileSwipe = () => {
+        if (!mDragging) return;
+        mDragging = false;
+        const w = mobileSwipe.clientWidth || 320;
+        if (Math.abs(mDragDx) > w * 0.18) {
+          const delta = mDragDx < 0 ? 1 : -1;
+          state.idx[cat.id] = (state.idx[cat.id] + delta + cat.items.length) % cat.items.length;
+          renderCarousel(cat);
+        }
+        mDragDx = 0;
+        updateMobileTrack(0, true);
+      };
+
+      mobileSwipe.addEventListener("pointerup", endMobileSwipe);
+      mobileSwipe.addEventListener("pointercancel", endMobileSwipe);
+      window.addEventListener("resize", () => updateMobileTrack(0, false));
+      sec._updateMobileTrack = () => updateMobileTrack(0, true);
+
+      const mobileHint = el("span", "ill-mobile-hint", "(pinch: zoom  ·  swipe: switch)");
+
+      const meta = el("div", "ill-meta");
+      const illTitle = el("h3", "ill-title");
+      const desc = el("p", "desc ill-desc");
+      meta.append(illTitle, desc);
+
+      const bottomGroup = el("div", "ill-bottom-group");
+      bottomGroup.append(mobileHint, head, meta);
+
+      sec.append(stageWrap, mobileSwipe, bottomGroup);
 
       viewWork.append(sec);
+
+      const bootFrame = () => {
+        if (typeof window.initIllustrationFrame === "function") {
+          sec._illFrameApi = window.initIllustrationFrame(
+            frameStage,
+            cat.items,
+            state.idx[cat.id],
+            null,
+            dir => {
+              state.idx[cat.id] = (state.idx[cat.id] + dir + cat.items.length) % cat.items.length;
+              renderCarousel(cat, dir);
+            }
+          );
+          return true;
+        }
+        return false;
+      };
+      if (!bootFrame()) {
+        window.addEventListener("load", bootFrame, { once: true });
+      }
+
       renderCarousel(cat);
       return;
     }
@@ -457,7 +865,15 @@
     });
     topGroup.append(openBtn);
 
-    const guide = el("p", "controls-guide", "(left drag: rotate &nbsp;·&nbsp; scroll: zoom &nbsp;·&nbsp; click side models: switch)");
+    const guide = el("p", "controls-guide");
+    const mobileMq = window.matchMedia("(max-width: 768px)");
+    const sync3dGuide = () => {
+      guide.innerHTML = mobileMq.matches
+        ? "(drag: rotate &nbsp;·&nbsp; pinch: zoom &nbsp;·&nbsp; tap side models: switch)"
+        : "(left drag: rotate &nbsp;·&nbsp; scroll: zoom &nbsp;·&nbsp; click side models: switch)";
+    };
+    sync3dGuide();
+    mobileMq.addEventListener("change", sync3dGuide);
     topGroup.append(guide);
 
     const bottomGroup = el("div", "art-bottom");
@@ -485,7 +901,7 @@
     <div class="links">
       <span class="h">CONNECT</span>
       ${Object.entries(P.socials)
-      .map(([k, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${k}</a>`)
+      .map(([k, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer"><span>${k}</span><img src="public/brand/arrow.svg" alt="" class="social-arrow"></a>`)
       .join("")}
     </div>
   `;
@@ -502,14 +918,14 @@
     return d;
   }
 
-  function renderCarousel(cat) {
+  function renderCarousel(cat, slideDir = 0) {
     const sec = document.getElementById(cat.id);
     if (!sec) return;
     const i = state.idx[cat.id];
     const items = cat.items;
     const item = items[i];
 
-    const titleEl = $(".art-title", sec);
+    const titleEl = $(".art-title, .ill-title", sec);
     if (titleEl) titleEl.textContent = item.title;
 
     const descEl = $(".desc", sec);
@@ -518,11 +934,12 @@
     let nodes = [];
     let baseCls = "item";
     if (cat.id === "graphic-design") {
-      nodes = [...$(".gd-stack", sec).children];
-      baseCls = "gd-card";
+      return;
     } else if (cat.id === "illustration") {
       nodes = [...$(".ill-stage", sec).children];
       baseCls = "ill-item";
+      if (sec._illFrameApi) sec._illFrameApi.setIndex(i, slideDir);
+      if (sec._updateMobileTrack) sec._updateMobileTrack();
     } else {
       nodes = [...$(".stage-3d", sec).children];
     }
@@ -546,7 +963,7 @@
         if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
         if (d !== 0) {
           state.idx[cat.id] = k;
-          renderCarousel(cat);
+          renderCarousel(cat, d);
         }
       };
     });
