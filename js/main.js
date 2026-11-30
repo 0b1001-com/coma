@@ -47,7 +47,10 @@
         <div class="contact">
           <span class="h">CONTACT:</span>
           <div class="contact-info">
-            <a href="mailto:${P.email}">${P.email}</a>
+            <span class="email-copy-wrap land-email-wrap">
+              <button type="button" class="land-email" aria-label="Copy email ${P.email}">${P.email}</button>
+              <span class="email-copied-toast is-dark" role="status" aria-live="polite">Email copied</span>
+            </span>
             <a class="resume-link" href="${P.resume}" target="_blank" rel="noopener noreferrer">Resume/CV</a>
           </div>
         </div>
@@ -148,7 +151,21 @@
 
       // State A: Interactive 3D Computer
       const stateA = el("div", "games-state games-a");
+      const gamesHead = el("div", "games-head");
+      gamesHead.append(
+        el("h3", "games-title", g.title || "KonTEXTo"),
+        el("p", "games-desc", g.tagline || "")
+      );
       const stageWrap = el("div", "games-stage");
+      const gamesGuide = el("p", "games-guide");
+      const gamesGuideMq = window.matchMedia("(max-width: 768px)");
+      const updateGamesGuide = () => {
+        gamesGuide.textContent = gamesGuideMq.matches
+          ? "(drag: rotate  ·  pinch: zoom  ·  tap screen: open project)"
+          : "(left drag: rotate  ·  scroll: zoom  ·  click screen: open project)";
+      };
+      updateGamesGuide();
+      gamesGuideMq.addEventListener("change", updateGamesGuide);
       const fallbackBtn = el(
         "button",
         "games-fallback-btn",
@@ -156,7 +173,7 @@
       );
       fallbackBtn.type = "button";
       fallbackBtn.addEventListener("click", () => setGamesState("b"));
-      stateA.append(stageWrap, fallbackBtn);
+      stateA.append(gamesHead, stageWrap, gamesGuide, fallbackBtn);
 
       // State B: Fullscreen Blue Computer OS Desktop + Draggable Win95 Windows
       const stateB = el("div", "games-state games-b");
@@ -887,6 +904,32 @@
     renderCarousel(cat);
   });
 
+  function wireCopyEmail(btn, toast, email) {
+    if (!btn || !toast) return;
+    let timer = null;
+    btn.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(email);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = email;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.append(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+      } catch { }
+      toast.classList.add("is-visible");
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.classList.remove("is-visible"), 2000);
+    });
+  }
+
+  wireCopyEmail($(".land-email", viewLanding), $(".land-email-wrap .email-copied-toast", viewLanding), P.email);
+
   // Single Connect Footer at the very end of Work view
   const footerEl = el("footer", "site-footer");
   footerEl.id = "contact";
@@ -896,15 +939,21 @@
         <p>${P.open}</p>
         <a class="resume-link" href="${P.resume}" target="_blank" rel="noopener noreferrer">Resume/CV</a>
       </div>
-      <a href="mailto:${P.email}">${P.email}</a>
     </div>
     <div class="links">
       <span class="h">CONNECT</span>
-      ${Object.entries(P.socials)
-      .map(([k, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer"><span>${k}</span><img src="public/brand/arrow.svg" alt="" class="social-arrow"></a>`)
-      .join("")}
+      <div class="links-items">
+        ${Object.entries(P.socials)
+        .map(([k, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer"><span>${k}</span><img src="public/brand/arrow.svg" alt="" class="social-arrow"></a>`)
+        .join("")}
+        <span class="footer-email-wrap">
+          <button type="button" class="footer-email" aria-label="Copy email ${P.email}">${P.email}</button>
+          <span class="email-copied-toast" role="status" aria-live="polite">Email copied</span>
+        </span>
+      </div>
     </div>
   `;
+  wireCopyEmail($(".footer-email", footerEl), $(".footer-email-wrap .email-copied-toast", footerEl), P.email);
   viewWork.append(footerEl);
 
   /* ------------------------------------------------------------------

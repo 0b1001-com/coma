@@ -22,6 +22,7 @@
   --gap-3d-title: 5px;
   --gap-3d-guide: 30px;
   --bottom-3d-offset: 100px;
+  --games-guide-bottom: clamp(56px, 8.5vh, 84px);
 }
 
 *,
@@ -780,6 +781,48 @@ button {
   opacity: 1;
 }
 
+.games-head {
+  position: absolute;
+  top: 112px;
+  left: 0;
+  width: 100%;
+  padding: 0 var(--pad-x);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.games-title {
+  margin: var(--gap-3d-title) auto 0;
+  text-align: center;
+  font: 400 30px/1.05 "Anton", Impact, sans-serif;
+  color: var(--blue);
+  letter-spacing: 0.01em;
+}
+
+.games-desc {
+  max-width: 520px;
+  margin: 18px auto 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.games-guide {
+  position: absolute;
+  bottom: var(--games-guide-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  margin: 0;
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+  text-align: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
 /* Games State B: Fullscreen Windows 95-style Desktop */
 .games-b {
   position: absolute;
@@ -1199,7 +1242,7 @@ button {
 .gd-book-foot {
   position: absolute;
   left: 50%;
-  top: clamp(118px, 16vh, 156px);
+  top: clamp(106px, 14vh, 136px);
   bottom: auto;
   transform: translateX(-50%);
   display: flex;
@@ -1211,13 +1254,16 @@ button {
 }
 
 .gd-book-foot .open {
+  margin: 0;
+  white-space: nowrap;
   pointer-events: auto;
 }
 
 .gd-book-hint {
+  margin: 0;
   font-size: 9.5px;
   color: var(--muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -1299,7 +1345,7 @@ button {
     font-size: 30px;
     line-height: 1.05;
     color: var(--ink);
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     /* adjust gap between mobile title and description here */
   }
 
@@ -1324,8 +1370,8 @@ button {
     position: static;
     transform: none;
     pointer-events: auto;
-    margin-top: 0;
-    /* adjust gap between (drag or tap page to flip) and View Full Screen here */
+    margin-top: -6px;
+    /* 16px flex gap - 6px = 10px, matching Illustration mobile hint-to-button gap */
   }
 
   .gd-book-hint {
@@ -1775,11 +1821,11 @@ button {
     inset: 0;
     width: 100vw;
     height: 100vh;
+    touch-action: pan-y pinch-zoom;
   }
 
   .ill-bottom-group {
-    --ill-mobile-top: 60vh;
-    /* adjust gap between mobile frame and pinch/zoom text here */
+    /* --ill-mobile-top is set dynamically by ill-frame.js per portrait/landscape frame */
     position: relative;
     z-index: 6;
     display: flex;
@@ -1787,7 +1833,7 @@ button {
     align-items: center;
     width: 100%;
     max-width: 360px;
-    margin: var(--ill-mobile-top) auto 0;
+    margin: var(--ill-mobile-top, 52vh) auto 0;
     pointer-events: none;
   }
 
@@ -1840,11 +1886,12 @@ button {
 
 /* Connect Footer (single, at the end of Work view) */
 .site-footer {
-  background: var(--page);
-  border-top: 1px solid #ececec;
-  padding: 40px var(--pad-x) 44px;
+  background: var(--blue);
+  color: #ffffff;
+  border-top: 0;
+  padding: 48px var(--pad-x) 44px;
   display: grid;
-  gap: 32px;
+  gap: 52px;
 }
 
 .site-footer .top {
@@ -1852,6 +1899,10 @@ button {
   justify-content: space-between;
   align-items: flex-start;
   gap: 24px;
+}
+
+.site-footer .top p {
+  margin: 0;
 }
 
 .site-footer .top a.resume-link {
@@ -1862,19 +1913,29 @@ button {
 }
 
 .site-footer .top a:hover {
-  color: var(--blue);
+  color: #ffffff;
+  opacity: 0.78;
 }
 
 .site-footer .links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4vw;
   align-items: baseline;
-  text-transform: uppercase;
+  gap: 4vw;
 }
 
 .site-footer .links .h {
+  color: #ffffff;
   margin-right: 1vw;
+  flex-shrink: 0;
+}
+
+.site-footer .links-items {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px 4vw;
+  text-transform: uppercase;
 }
 
 .site-footer .links a {
@@ -1882,22 +1943,97 @@ button {
   align-items: center;
   gap: 6px;
   text-decoration: none;
+  color: #ffffff;
+}
+
+.site-footer .links a:hover {
+  color: #fff799;
+}
+
+.site-footer .links a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .social-arrow {
   width: 10px;
   height: 10px;
   display: block;
-  filter: brightness(0);
+  filter: brightness(0) invert(1);
 }
 
 .site-footer .links a:hover .social-arrow {
-  filter: none;
+  filter: brightness(0) saturate(100%) invert(94%) sepia(39%) saturate(750%) hue-rotate(340deg) brightness(103%) contrast(103%);
 }
 
-.site-footer .links a:hover {
+.email-copy-wrap,
+.footer-email-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.footer-email-wrap {
+  margin-left: auto;
+  text-transform: none;
+}
+
+.land-email,
+.footer-email {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.land-email {
+  color: inherit;
+  text-align: left;
+}
+
+.land-email:hover {
   color: var(--blue);
   text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-email {
+  color: #ffffff;
+}
+
+.footer-email:hover {
+  color: #fff799;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.email-copied-toast.is-dark {
+  left: 0;
+  right: auto;
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.email-copied-toast {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  background: #ffffff;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.email-copied-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Fullscreen Viewer */
@@ -2068,6 +2204,7 @@ button {
   .games-stage {
     width: 100vw;
     height: 100vh;
+    touch-action: pan-y;
   }
 
   .os-desktop {
@@ -2174,20 +2311,52 @@ button {
   }
 
   .site-footer {
-    padding: 32px 20px 36px;
+    padding: 36px 20px 40px;
+    gap: 40px;
   }
 
   .site-footer .top {
     flex-direction: column;
   }
+
+  .site-footer .links {
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .site-footer .links-items {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 14px 20px;
+  }
+
+  .footer-email-wrap {
+    margin-left: 0;
+    grid-column: span 2;
+  }
+
+  .email-copied-toast {
+    left: 0;
+    right: auto;
+  }
 }
 
 @media (max-width: 768px) {
+  #view-work {
+    scroll-snap-type: y proximity;
+  }
+
+  .work-section,
+  .site-footer {
+    scroll-snap-align: start;
+  }
+
   .art-bottom {
     min-height: 0;
   }
 
-  .art-overlay .art-title {
+  .art-overlay .art-title,
+  .games-title {
     width: 100%;
     max-width: 360px;
     margin: var(--gap-3d-title) auto 0;
@@ -2198,7 +2367,8 @@ button {
     color: var(--blue);
   }
 
-  .art-overlay .desc {
+  .art-overlay .desc,
+  .games-desc {
     width: 100%;
     max-width: 360px;
     margin: 14px auto 0;
@@ -2206,6 +2376,14 @@ button {
     color: var(--muted);
     font-size: 11px;
     line-height: 1.5;
+  }
+
+  .games-head {
+    top: 66px;
+  }
+
+  .games-guide {
+    bottom: clamp(148px, 24vh, 200px);
   }
 }
 

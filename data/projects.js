@@ -8,10 +8,10 @@ window.PROJECTS = {
       'coma is currently completing her undergraduate degree of BS Entertainment and Multimedia Computing at <u>West Visayas State University</u>.'
     ],
     socials: {
-      Instagram: "https://instagram.com/",
-      ArtStation: "https://artstation.com/",
-      GitHub: "https://github.com/",
-      LinkedIn: "https://linkedin.com/"
+      Instagram: "https://www.instagram.com/naucceous?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw==",
+      ArtStation: "https://www.artstation.com/user0b1001",
+      GitHub: "https://github.com/0b1001-com",
+      LinkedIn: "https://www.linkedin.com/in/cynthia-mae-mirar-591930374/"
     },
     landingModel: "public/models/mantis.glb"
   },
@@ -48,7 +48,7 @@ window.PROJECTS = {
           model: "public/models/mantis.glb",
           poster: "public/projects/3d-art/ptoloemeia/ptoloemeia-thumb.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+            "A 3D creature and environment piece created in Blender, featuring an otherworldly praying mantis with exaggerated proportions, pink-and-green coloring, and leaf-like wings in a dark forest. The workflow involved remeshing, X-axis mirroring, Smart UV Project, and hand-painting color, roughness, and ambient occlusion in Ucupaint, alongside PBR foliage textures. Warm backlighting, rim highlights, yellow-tinted bloom, and a dirty-lens effect complete the dreamy, atmospheric render.",
           renders: [
             "public/projects/3d-art/alien/mantis_render_1.webp",
             "public/projects/3d-art/alien/mantis_render_2.webp",
@@ -69,7 +69,7 @@ window.PROJECTS = {
           model: "public/models/ptolomaea.glb",
           poster: "public/projects/3d-art/ptoloemeia/ptoloemeia-thumb.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+            "Inspired by Dante’s Ninth Circle of Hell. Featuring a curved concrete overpass, connecting walkway, and Brutalist church structure set over a frozen lake, the piece uses monumental scale, sweeping road geometry, and stark crimson lighting to build an eerie, isolated atmosphere.",
           renders: [
             "public/projects/3d-art/ptolomaea/ptolemaea_render_1.webp",
             "public/projects/3d-art/ptolomaea/ptolemaea_render_2.webp",
@@ -80,13 +80,13 @@ window.PROJECTS = {
           ]
         },
         {
-          title: "Ravcynolkir",
+          title: "Dr. Ravcynolkir",
           software: "Blender",
           type: "model",
           model: "public/models/ravcynolkir.glb",
           poster: "public/projects/3d-art/ptoloemeia/ptoloemeia-thumb.webp",
           description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+            "A collaborative isometric 3D environment set inside a Gothic, Escher-inspired underground research facility. Contributed by modeling the stair railings, doorway arch, and wall woodwork, creating architectural details that reinforce the moody, decaying Victorian laboratory aesthetic while maintaining clarity within the isometric composition.",
           renders: [
             "public/projects/3d-art/ravcynolkir/racynolkir_render_1.webp",
             "public/projects/3d-art/ravcynolkir/racynolkir_render_2.webp"
@@ -101,6 +101,7 @@ window.PROJECTS = {
         {
           title: "KonTEXTo",
           software: "Unity",
+          tagline: "A campus life simulation game turning document formatting and text editing into interactive gameplay.",
           type: "game",
           model: "public/models/computer.glb",
           video: "public/projects/games/kontexto/kontexto-bg-loop.mp4",

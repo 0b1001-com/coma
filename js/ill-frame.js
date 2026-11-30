@@ -100,10 +100,10 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   const DEFAULT_SIZE_MULT = 2.65; // adjust desktop default illustration size here (smaller = bigger painting, larger = smaller)
   const MOBILE_SIZE_MULT = 1.25;  // adjust mobile (< 640px) default illustration size here
-  const MOBILE_PORTRAIT_Y = 0.08;   // adjust mobile portrait vertical position here (higher = higher on screen)
-  const MOBILE_LANDSCAPE_Y = 0.03;  // adjust mobile landscape vertical position here (higher = higher on screen)
-  const MOBILE_PORTRAIT_GAP = 16;   // px gap below portrait frame on mobile
-  const MOBILE_LANDSCAPE_GAP = 16;  // px gap below landscape frame on mobile
+  const MOBILE_PORTRAIT_SHIFT = 0.10;  // fraction of screen height to raise portrait frame on mobile
+  const MOBILE_LANDSCAPE_SHIFT = 0.10; // fraction of screen height to raise landscape frame on mobile
+  const MOBILE_PORTRAIT_GAP = 10;      // px gap below portrait frame shadow on mobile
+  const MOBILE_LANDSCAPE_GAP = 0;     // px gap below landscape frame shadow on mobile
   const SHADOW_INTENSITY = 0.16;    // adjust frame shadow intensity here (0 = no shadow, 1 = darkest shadow)
   shadowMat.opacity = SHADOW_INTENSITY;
   let defaultDist = 1.45;
@@ -173,11 +173,8 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
     backMesh.position.set(0, 0, -0.02);
     backMesh.castShadow = true;
 
-    const w = container.clientWidth || 760;
-    const isMobile = w <= 768;
-    const isLandscape = curAspect >= 1.0;
-    frameGroup.position.y = isMobile ? (isLandscape ? MOBILE_LANDSCAPE_Y : MOBILE_PORTRAIT_Y) : 0;
-    shadowPlane.position.set(0, frameGroup.position.y - (frameH * 0.5 + 0.025), 0);
+    frameGroup.position.y = 0;
+    shadowPlane.position.set(0, -(frameH * 0.5 + 0.025), 0);
 
     updateFraming(true);
   }
@@ -260,14 +257,21 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
     const isMobile = w <= 768;
     const isLandscape = curAspect >= 1.0;
-    frameGroup.position.y = isMobile ? (isLandscape ? MOBILE_LANDSCAPE_Y : MOBILE_PORTRAIT_Y) : 0;
-    shadowPlane.position.set(0, frameGroup.position.y - (frameH * 0.5 + 0.025), 0);
+    frameGroup.position.y = 0;
+    shadowPlane.position.set(0, -(frameH * 0.5 + 0.025), 0);
+
+    if (isMobile) {
+      const shift = isLandscape ? MOBILE_LANDSCAPE_SHIFT : MOBILE_PORTRAIT_SHIFT;
+      camera.setViewOffset(w, h, 0, Math.round(h * shift), w, h);
+    } else {
+      camera.clearViewOffset();
+    }
 
     controls.enableRotate = !isMobile;
     controls.minDistance = defaultDist * (isMobile ? 0.45 : 0.58);
     controls.maxDistance = defaultDist * 1.9;
-    defaultTarget.set(0, frameGroup.position.y, 0);
-    defaultCamPos.set(0, frameGroup.position.y, defaultDist);
+    defaultTarget.set(0, 0, 0);
+    defaultCamPos.set(0, 0, defaultDist);
 
     if (resetAngle) {
       controls.target.copy(defaultTarget);

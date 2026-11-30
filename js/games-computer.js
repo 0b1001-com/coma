@@ -100,8 +100,8 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   let computerRoot = null;
   let screenMesh = null;
   let modelBounds = null;
-  const DESKTOP_SIZE_MULT = 1.32; // adjust desktop computer size here (smaller = bigger computer, larger = smaller)
-  const MOBILE_SIZE_MULT = 1.65;  // adjust mobile (< 640px) computer size here
+  const DESKTOP_SIZE_MULT = 1.68; // adjust desktop computer size here (smaller = bigger computer, larger = smaller)
+  const MOBILE_SIZE_MULT = 1.95;  // adjust mobile (< 640px) computer size here
   const keyStates = [];
   const keyNames = new Set(["key_k", "key_first_o", "key_n", "key_TEXT", "key_last_o"]);
   const audioRef = { ctx: null };
@@ -131,13 +131,16 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
 
     const fitV = (size.y * 0.5) / Math.tan(vFov / 2);
     const fitH = (size.x * 0.5) / Math.tan(hFov / 2);
+    const isMobile = w <= 768;
     const mult = w < 640 ? MOBILE_SIZE_MULT : DESKTOP_SIZE_MULT;
     defaultDist = Math.max(fitV, fitH) * mult + size.z * 0.5;
 
     controls.minDistance = defaultDist * 0.42;
     controls.maxDistance = defaultDist * 1.9;
-    defaultTarget.copy(center);
-    defaultCamPos.set(center.x, center.y + size.y * 0.1, center.z + defaultDist);
+    // Positive yOffset lowers computer on screen (desktop); negative raises it (mobile)
+    const yOffset = isMobile ? -size.y * 0.22 : size.y * 0.08;
+    defaultTarget.set(center.x, center.y + yOffset, center.z);
+    defaultCamPos.set(center.x, center.y + yOffset + size.y * 0.1, center.z + defaultDist);
 
     if (resetAngle) {
       controls.target.copy(defaultTarget);
