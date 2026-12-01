@@ -105,7 +105,7 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   const DEFAULT_SIZE_MULT = 2.65; // adjust desktop default illustration size here (smaller = bigger painting, larger = smaller)
   const MOBILE_SIZE_MULT = 1.25;  // adjust mobile (< 640px) default illustration size here
-  const MOBILE_ANCHOR_VH = 0.56;  // fixed screen-height fraction where guide + title + desc start on mobile
+  const MOBILE_ANCHOR_VH = 0.62;  // fixed screen-height fraction where guide + title + desc start on mobile
   const MOBILE_PORTRAIT_GAP = 22; // px gap between bottom of portrait frame and guide text on mobile
   const MOBILE_LANDSCAPE_GAP = 22;// px gap between bottom of landscape frame and guide text on mobile
   const SHADOW_INTENSITY = 0.16;    // adjust frame shadow intensity here (0 = no shadow, 1 = darkest shadow)
@@ -363,17 +363,40 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
   });
 
   let activeTouches = 0;
+  const pinchState = { active: false, startDist: 0, startCamDist: 0 };
   renderer.domElement.addEventListener("touchstart", ev => {
     activeTouches = ev.touches.length;
-    controls.enabled = true;
-    if (activeTouches >= 2) {
+    if (activeTouches === 2) {
+      const [t1, t2] = ev.touches;
+      pinchState.active = true;
+      pinchState.startDist = Math.max(10, Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY));
+      pinchState.startCamDist = camera.position.distanceTo(controls.target);
+      controls.enabled = false;
       container.classList.remove("is-outside-zone");
       resettingView = false;
       ev.preventDefault();
+    } else {
+      pinchState.active = false;
+      controls.enabled = true;
     }
+  }, { passive: false });
+  renderer.domElement.addEventListener("touchmove", ev => {
+    if (!pinchState.active || ev.touches.length !== 2) return;
+    ev.preventDefault();
+    const [t1, t2] = ev.touches;
+    const dist = Math.max(10, Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY));
+    const targetDist = Math.max(
+      controls.minDistance,
+      Math.min(controls.maxDistance, pinchState.startCamDist * (pinchState.startDist / dist))
+    );
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    if (dir.lengthSq() === 0) dir.set(0, 0, 1);
+    camera.position.copy(controls.target).addScaledVector(dir, targetDist);
+    controls.update();
   }, { passive: false });
   renderer.domElement.addEventListener("touchend", ev => {
     activeTouches = ev.touches.length;
+    if (activeTouches < 2) pinchState.active = false;
   }, { passive: true });
 
   renderer.domElement.addEventListener("pointerdown", ev => {

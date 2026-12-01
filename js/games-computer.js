@@ -346,13 +346,27 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     return inside;
   }
 
+  const pinchState = { active: false, startDist: 0, startCamDist: 0 };
   renderer.domElement.addEventListener("touchstart", ev => {
+    if (ev.touches.length === 2) {
+      const [t1, t2] = ev.touches;
+      pinchState.active = true;
+      pinchState.startDist = Math.max(10, Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY));
+      pinchState.startCamDist = camera.position.distanceTo(controls.target);
+      isOrbiting = true;
+      controls.enabled = false;
+      container.classList.remove("is-outside-zone");
+      resettingView = false;
+      ev.preventDefault();
+      return;
+    }
+    pinchState.active = false;
     const touch = ev.touches[0];
     if (!touch) return;
     updatePointer(touch);
     const onModel = isPointerOnModel();
     controls.enabled = true;
-    if (onModel || ev.touches.length >= 2) {
+    if (onModel) {
       isOrbiting = true;
       container.classList.remove("is-outside-zone");
       resettingView = false;
@@ -363,7 +377,23 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     }
   }, { passive: false });
 
+  renderer.domElement.addEventListener("touchmove", ev => {
+    if (!pinchState.active || ev.touches.length !== 2) return;
+    ev.preventDefault();
+    const [t1, t2] = ev.touches;
+    const dist = Math.max(10, Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY));
+    const targetDist = Math.max(
+      controls.minDistance,
+      Math.min(controls.maxDistance, pinchState.startCamDist * (pinchState.startDist / dist))
+    );
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    if (dir.lengthSq() === 0) dir.set(0, 0.1, 1).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir, targetDist);
+    controls.update();
+  }, { passive: false });
+
   renderer.domElement.addEventListener("touchend", ev => {
+    if (ev.touches.length < 2) pinchState.active = false;
     if (ev.touches.length === 0) {
       isOrbiting = false;
       controls.enabled = false;

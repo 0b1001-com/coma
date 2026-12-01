@@ -22,7 +22,9 @@
   --gap-3d-title: 5px;
   --gap-3d-guide: 30px;
   --bottom-3d-offset: 100px;
+  --games-head-top: 150px;
   --games-guide-bottom: clamp(56px, 8.5vh, 84px);
+  --ill-meta-bottom: 64px;
 }
 
 *,
@@ -800,7 +802,7 @@ button {
 
 .games-head {
   position: absolute;
-  top: 112px;
+  top: var(--games-head-top);
   left: 0;
   width: 100%;
   padding: 0 var(--pad-x);
@@ -1766,7 +1768,7 @@ button {
 
 .ill-meta {
   position: absolute;
-  bottom: 42px;
+  bottom: var(--ill-meta-bottom);
   left: 50%;
   transform: translateX(-50%);
   width: min(90vw, 520px);
