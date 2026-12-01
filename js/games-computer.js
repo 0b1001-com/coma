@@ -141,6 +141,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     defaultDist = Math.max(fitV, fitH) * mult + size.z * 0.5;
     lastDefaultDist = defaultDist;
 
+    controls.zoomSpeed = isMobile ? 1.4 : 0.9;
     controls.minDistance = defaultDist * 0.42;
     controls.maxDistance = defaultDist * 1.9;
     // Positive yOffset lowers computer on screen (desktop); negative raises it (mobile)
@@ -350,15 +351,14 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     if (!touch) return;
     updatePointer(touch);
     const onModel = isPointerOnModel();
+    controls.enabled = true;
     if (onModel || ev.touches.length >= 2) {
       isOrbiting = true;
-      controls.enabled = true;
       container.classList.remove("is-outside-zone");
       resettingView = false;
       ev.preventDefault();
     } else {
       isOrbiting = false;
-      controls.enabled = false;
       container.classList.add("is-outside-zone");
     }
   }, { passive: false });
@@ -458,7 +458,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     },
     { passive: true }
   );
-  const scrollHost = container.closest(".view-work");
+  const scrollHost = container.closest("#view-work");
   if (scrollHost) {
     scrollHost.addEventListener("scroll", resetCameraView, { passive: true });
   }

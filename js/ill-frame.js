@@ -40,37 +40,42 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
   controls.maxAzimuthAngle = Math.PI * 0.36;
   controls.enabled = false;
 
-  // Overhead studio lighting & soft ground contact shadow matching 3D Art <model-viewer>
+  // Overhead studio lighting & unified soft contact shadow
   scene.add(new THREE.HemisphereLight(0xf6f8ff, 0xc8ccd8, 0.22));
   const keyLight = new THREE.DirectionalLight(0xffffff, 0.6);
   keyLight.position.set(0, 2.6, 0.25);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.radius = 44;
-  keyLight.shadow.blurSamples = 16;
-  keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.normalBias = 0.015;
-  keyLight.shadow.camera.left = -0.75;
-  keyLight.shadow.camera.right = 0.75;
-  keyLight.shadow.camera.top = 0.75;
-  keyLight.shadow.camera.bottom = -0.75;
-  keyLight.shadow.camera.near = 0.05;
-  keyLight.shadow.camera.far = 5;
-  keyLight.shadow.camera.updateProjectionMatrix();
   scene.add(keyLight);
 
-  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.16 });
-  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), shadowMat);
-  shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.set(0, -0.2, 0);
-  shadowPlane.receiveShadow = true;
-  scene.add(shadowPlane);
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = 256;
+  shadowCanvas.height = 256;
+  const sctx = shadowCanvas.getContext("2d");
+  sctx.clearRect(0, 0, 256, 256);
+  sctx.save();
+  sctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+  sctx.shadowBlur = 28;
+  sctx.fillStyle = "rgba(0, 0, 0, 0.95)";
+  sctx.beginPath();
+  sctx.roundRect(38, 38, 180, 180, 20);
+  sctx.fill();
+  sctx.restore();
+  const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: shadowTex,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false
+  });
+  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shadowMat);
+  shadowPlane.position.set(0, -0.008, -0.036);
 
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const texLoader = new THREE.TextureLoader();
   const texCache = new Map();
 
   const frameGroup = new THREE.Group();
+  frameGroup.add(shadowPlane);
   scene.add(frameGroup);
 
   // Matboard + untouched sRGB artwork plane + solid dark backing
@@ -100,10 +105,9 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   const DEFAULT_SIZE_MULT = 2.65; // adjust desktop default illustration size here (smaller = bigger painting, larger = smaller)
   const MOBILE_SIZE_MULT = 1.25;  // adjust mobile (< 640px) default illustration size here
-  const MOBILE_PORTRAIT_SHIFT = 0.10;  // fraction of screen height to raise portrait frame on mobile
-  const MOBILE_LANDSCAPE_SHIFT = 0.10; // fraction of screen height to raise landscape frame on mobile
-  const MOBILE_PORTRAIT_GAP = 10;      // px gap below portrait frame shadow on mobile
-  const MOBILE_LANDSCAPE_GAP = 0;     // px gap below landscape frame shadow on mobile
+  const MOBILE_ANCHOR_VH = 0.56;  // fixed screen-height fraction where guide + title + desc start on mobile
+  const MOBILE_PORTRAIT_GAP = 22; // px gap between bottom of portrait frame and guide text on mobile
+  const MOBILE_LANDSCAPE_GAP = 22;// px gap between bottom of landscape frame and guide text on mobile
   const SHADOW_INTENSITY = 0.16;    // adjust frame shadow intensity here (0 = no shadow, 1 = darkest shadow)
   shadowMat.opacity = SHADOW_INTENSITY;
   let defaultDist = 1.45;
@@ -175,7 +179,8 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
     backMesh.castShadow = true;
 
     frameGroup.position.y = 0;
-    shadowPlane.position.set(0, -(frameH * 0.5 + 0.025), 0);
+    shadowPlane.scale.set(frameW * 1.24, frameH * 1.24, 1);
+    shadowPlane.position.set(0, -0.006, -0.036);
 
     updateFraming(true);
   }
@@ -262,16 +267,22 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
     const isMobile = w <= 768;
     const isLandscape = curAspect >= 1.0;
     frameGroup.position.y = 0;
-    shadowPlane.position.set(0, -(frameH * 0.5 + 0.025), 0);
+    shadowPlane.scale.set(frameW * 1.24, frameH * 1.24, 1);
+    shadowPlane.position.set(0, -0.006, -0.036);
 
     if (isMobile) {
-      const shift = isLandscape ? MOBILE_LANDSCAPE_SHIFT : MOBILE_PORTRAIT_SHIFT;
-      camera.setViewOffset(w, h, 0, Math.round(h * shift), w, h);
+      const halfWorldH = defaultDist * Math.tan(vFov / 2);
+      const unshiftedBottomPx = h * 0.5 + ((frameH * 0.5) / halfWorldH) * (h * 0.5);
+      const gap = isLandscape ? MOBILE_LANDSCAPE_GAP : MOBILE_PORTRAIT_GAP;
+      const targetBottomPx = Math.round(h * MOBILE_ANCHOR_VH) - gap;
+      const offsetY = Math.round(unshiftedBottomPx - targetBottomPx);
+      camera.setViewOffset(w, h, 0, offsetY, w, h);
     } else {
       camera.clearViewOffset();
     }
 
     controls.enableRotate = !isMobile;
+    controls.zoomSpeed = isMobile ? 1.35 : 0.9;
     controls.minDistance = defaultDist * (isMobile ? 0.45 : 0.58);
     controls.maxDistance = defaultDist * 1.9;
     defaultTarget.set(0, 0, 0);
@@ -289,22 +300,16 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
       controls.target.copy(defaultTarget);
       camera.position.copy(controls.target).addScaledVector(dir, newDist);
     }
-    renderer.domElement.style.touchAction = isMobile ? "pan-y pinch-zoom" : (controls.enabled ? "none" : "pan-y");
+    if (isMobile) controls.enabled = true;
+    renderer.domElement.style.touchAction = isMobile ? "pan-y" : (controls.enabled ? "none" : "pan-y");
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     controls.update();
 
-    // Keep exact consistent gap between bottom of frame and mobile guide for both portrait and landscape
     const secEl = container.closest(".section-illustration");
-    if (secEl && container.clientWidth > 0 && container.clientHeight > 0) {
+    if (secEl) {
       if (isMobile) {
-        camera.updateMatrixWorld(true);
-        camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-        const botPt = new THREE.Vector3(0, frameGroup.position.y - frameH * 0.5, 0);
-        botPt.project(camera);
-        const bottomPx = Math.round(((1 - botPt.y) * 0.5) * h);
-        const gap = isLandscape ? MOBILE_LANDSCAPE_GAP : MOBILE_PORTRAIT_GAP;
-        secEl.style.setProperty("--ill-mobile-top", `${Math.max(180, bottomPx + gap)}px`);
+        secEl.style.setProperty("--ill-mobile-top", `${Math.round(MOBILE_ANCHOR_VH * 100)}vh`);
       } else {
         secEl.style.removeProperty("--ill-mobile-top");
       }
@@ -325,15 +330,15 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   function isPointerOnFrame() {
     raycaster.setFromCamera(pointer, camera);
-    return raycaster.intersectObject(frameGroup, true).length > 0;
+    return raycaster.intersectObject(frameGroup, true).some(hit => hit.object !== shadowPlane);
   }
 
   function syncZone() {
     const inside = isOrbiting || isPointerOnFrame();
     const isMobile = (container.clientWidth || 760) <= 768;
-    controls.enabled = inside;
+    controls.enabled = isMobile ? true : inside;
     container.classList.toggle("is-outside-zone", !inside);
-    renderer.domElement.style.touchAction = isMobile ? "pan-y pinch-zoom" : (inside ? "none" : "pan-y");
+    renderer.domElement.style.touchAction = isMobile ? "pan-y" : (inside ? "none" : "pan-y");
     return inside;
   }
 
@@ -360,12 +365,13 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
   let activeTouches = 0;
   renderer.domElement.addEventListener("touchstart", ev => {
     activeTouches = ev.touches.length;
+    controls.enabled = true;
     if (activeTouches >= 2) {
-      controls.enabled = true;
       container.classList.remove("is-outside-zone");
       resettingView = false;
+      ev.preventDefault();
     }
-  }, { passive: true });
+  }, { passive: false });
   renderer.domElement.addEventListener("touchend", ev => {
     activeTouches = ev.touches.length;
   }, { passive: true });
@@ -430,12 +436,22 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   renderer.domElement.addEventListener(
     "wheel",
-    () => {
-      if (!controls.enabled) resetCameraView();
+    ev => {
+      updatePointer(ev);
+      const onFrame = isPointerOnFrame();
+      const isMobile = (container.clientWidth || 760) <= 768;
+      if (!isMobile) {
+        controls.enabled = onFrame;
+        container.classList.toggle("is-outside-zone", !onFrame);
+      }
+      if (!onFrame) {
+        resetCameraView();
+        ev.stopImmediatePropagation();
+      }
     },
-    { passive: true }
+    { capture: true, passive: true }
   );
-  const scrollHost = container.closest(".view-work");
+  const scrollHost = container.closest("#view-work");
   if (scrollHost) {
     scrollHost.addEventListener("scroll", resetCameraView, { passive: true });
   }

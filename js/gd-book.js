@@ -587,7 +587,7 @@ window.initGraphicBook = function initGraphicBook(container, items, initialIdx, 
     },
     { passive: true }
   );
-  const scrollHost = container.closest(".view-work");
+  const scrollHost = container.closest("#view-work");
   if (scrollHost) {
     scrollHost.addEventListener("scroll", resetCameraView, { passive: true });
   }

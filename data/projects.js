@@ -1,7 +1,7 @@
 window.PROJECTS = {
   profile: {
     email: "coma.cmmirar@gmail.com",
-    resume: "public/docs/CynthiaMaeMirar_ResumeCV.pdf",
+    resume: "public/docs/CynthiaMaeMirar_ResumeCV.pdf?v=2",
     open: "Open to internships, collaborations, freelance projects, and employment.",
     about: [
       'Cynthia Mae I. Mirar, also known as <mark>coma</mark> digitally, is a Philippine based multidisciplinary artist whose work revolves around 3D modeling, visual design, and digital experimentation. They are interested in exploring how art and technology intersect, with an ongoing curiosity for creative coding, interactive media, and generative visuals.',
@@ -184,7 +184,7 @@ window.PROJECTS = {
           title: "Class of 2027",
           titleFont: "Impact, Archivo, Helvetica, sans-serif",
           titleColor: "#2b22ee",
-          software: "Photoshop",
+          software: "ibisPaint X",
           type: "book",
           image: "public/projects/graphic-design/class_of_2027.webp",
           description:
@@ -240,7 +240,7 @@ window.PROJECTS = {
       items: [
         {
           title: "Cut From The Cloth of God",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/cloth/cut_from_the_cloth_of_god1.webp",
           description:
@@ -265,7 +265,7 @@ window.PROJECTS = {
         },
         {
           title: "Nona",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/nona/nona_framed.webp",
           description:
@@ -277,7 +277,7 @@ window.PROJECTS = {
         },
         {
           title: "Happiness is a Butterfly",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/butterfly/happiness_is_a_ butterfly_render.webp",
           description:
@@ -291,7 +291,7 @@ window.PROJECTS = {
         },
         {
           title: "Game Anomaly",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           pixelArt: true,
           image: "public/projects/illustration/anomaly/anomaly_framed.webp",
@@ -305,7 +305,7 @@ window.PROJECTS = {
         },
         {
           title: "Ana",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/ana.webp",
           description:
@@ -316,7 +316,7 @@ window.PROJECTS = {
         },
         {
           title: "Comp",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/comp.webp",
           description:
@@ -327,7 +327,7 @@ window.PROJECTS = {
         },
         {
           title: "Mono",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/mono.webp",
           description:
@@ -338,7 +338,7 @@ window.PROJECTS = {
         },
         {
           title: "Tetra",
-          software: "Clip Studio Paint X",
+          software: "Clip Studio Paint",
           type: "image",
           image: "public/projects/illustration/tetra.webp",
           description:

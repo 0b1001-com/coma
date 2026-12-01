@@ -1217,7 +1217,7 @@
     viewWork.style.transform = "";
     viewWork.style.zIndex = "";
     pillBtn.style.opacity = "";
-    viewWork.querySelectorAll(".work-section").forEach(sec => {
+    viewWork.querySelectorAll(".work-section, .site-footer").forEach(sec => {
       const body = $(".section-body", sec) || sec.firstElementChild;
       if (body) body.style.transform = "";
     });
@@ -1606,6 +1606,12 @@
       if (state.view !== "work" || !viewer.hidden) return;
       const mv = e.target.closest(".section-3d .item.active model-viewer");
       if (!mv) return;
+      if (e.pointerType === "touch") {
+        if (!mv.hasAttribute("camera-controls")) mv.setAttribute("camera-controls", "");
+        mv.classList.remove("is-outside-zone");
+        outsideDown = null;
+        return;
+      }
       if (!isInsideModelZone(mv, e.clientX, e.clientY)) {
         outsideDown = { mv, x: e.clientX, y: e.clientY };
         if (mv.hasAttribute("camera-controls")) mv.removeAttribute("camera-controls");
