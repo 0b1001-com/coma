@@ -101,7 +101,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   let screenMesh = null;
   let modelBounds = null;
   const DESKTOP_SIZE_MULT = 1.68; // adjust desktop computer size here (smaller = bigger computer, larger = smaller)
-  const MOBILE_SIZE_MULT = 1.95;  // adjust mobile (< 640px) computer size here
+  const MOBILE_SIZE_MULT = 1.80;  // adjust mobile (< 640px) computer size here
   const keyStates = [];
   const keyNames = new Set(["key_k", "key_first_o", "key_n", "key_TEXT", "key_last_o"]);
   const audioRef = { ctx: null };
@@ -337,10 +337,32 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     return raycaster.intersectObject(computerRoot, true).length > 0;
   }
 
+  function isTouchOnComputerArea(touch) {
+    if (isPointerOnModel()) return true;
+    if (!modelBounds) return false;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const { center, size } = modelBounds;
+    const pts = [
+      new THREE.Vector3(center.x - size.x * 0.55, center.y - size.y * 0.55, center.z),
+      new THREE.Vector3(center.x + size.x * 0.55, center.y + size.y * 0.55, center.z)
+    ];
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(p => {
+      p.project(camera);
+      const px = rect.left + (p.x + 1) * 0.5 * rect.width;
+      const py = rect.top + (1 - p.y) * 0.5 * rect.height;
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+      minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+    });
+    const pad = 20;
+    return touch.clientX >= minX - pad && touch.clientX <= maxX + pad &&
+      touch.clientY >= minY - pad && touch.clientY <= maxY + pad;
+  }
+
   function syncZone() {
     const inside = isOrbiting || isPointerOnModel();
     const isMobile = (container.clientWidth || 760) <= 768;
-    controls.enabled = inside;
+    controls.enabled = isMobile ? !pinchState.active : inside;
     container.classList.toggle("is-outside-zone", !inside);
     renderer.domElement.style.touchAction = isMobile ? "pan-y" : (inside ? "none" : "pan-y");
     return inside;
@@ -364,8 +386,8 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     const touch = ev.touches[0];
     if (!touch) return;
     updatePointer(touch);
-    const onModel = isPointerOnModel();
-    controls.enabled = true;
+    const onModel = isTouchOnComputerArea(touch);
+    controls.enabled = onModel;
     if (onModel) {
       isOrbiting = true;
       container.classList.remove("is-outside-zone");
@@ -396,7 +418,8 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     if (ev.touches.length < 2) pinchState.active = false;
     if (ev.touches.length === 0) {
       isOrbiting = false;
-      controls.enabled = false;
+      const isMobile = (container.clientWidth || 760) <= 768;
+      controls.enabled = isMobile;
       container.classList.add("is-outside-zone");
     }
   }, { passive: true });
