@@ -616,6 +616,7 @@ button {
   width: 100vw;
   height: 100vh;
   cursor: grab;
+  touch-action: pan-y;
   --poster-color: transparent;
   --progress-bar-height: 0px;
   --progress-bar-color: transparent;

@@ -107,6 +107,7 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
   const SHADOW_INTENSITY = 0.16;    // adjust frame shadow intensity here (0 = no shadow, 1 = darkest shadow)
   shadowMat.opacity = SHADOW_INTENSITY;
   let defaultDist = 1.45;
+  let lastDefaultDist = 1.45;
   const defaultTarget = new THREE.Vector3(0, 0, 0);
   const defaultCamPos = new THREE.Vector3(0, 0, 1.45);
   let resettingView = false;
@@ -252,8 +253,11 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
     const fitV = (frameH * 0.5) / Math.tan(vFov / 2);
     const fitH = (frameW * 0.5) / Math.tan(hFov / 2);
-    const mult = w < 640 ? MOBILE_SIZE_MULT : DEFAULT_SIZE_MULT;
+    const t = Math.max(0, Math.min(1, (w - 380) / (1280 - 380)));
+    const mult = MOBILE_SIZE_MULT + (DEFAULT_SIZE_MULT - MOBILE_SIZE_MULT) * t;
+    const prevDefaultDist = lastDefaultDist || defaultDist;
     defaultDist = w < 640 ? Math.max(fitV * 2.45, fitH * mult) : Math.max(fitV, fitH) * mult;
+    lastDefaultDist = defaultDist;
 
     const isMobile = w <= 768;
     const isLandscape = curAspect >= 1.0;
@@ -278,12 +282,14 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
       camera.position.copy(defaultCamPos);
     } else {
       const dir = camera.position.clone().sub(controls.target);
-      const curDist = dir.length() || defaultDist;
+      const ratio = prevDefaultDist > 0 ? dir.length() / prevDefaultDist : 1;
+      const newDist = Math.max(controls.minDistance, Math.min(controls.maxDistance, defaultDist * ratio));
       dir.normalize();
       if (dir.lengthSq() === 0) dir.set(0, 0, 1).normalize();
       controls.target.copy(defaultTarget);
-      camera.position.copy(controls.target).addScaledVector(dir, curDist);
+      camera.position.copy(controls.target).addScaledVector(dir, newDist);
     }
+    renderer.domElement.style.touchAction = isMobile ? "pan-y pinch-zoom" : (controls.enabled ? "none" : "pan-y");
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     controls.update();
@@ -324,8 +330,10 @@ window.initIllustrationFrame = function initIllustrationFrame(container, items, 
 
   function syncZone() {
     const inside = isOrbiting || isPointerOnFrame();
+    const isMobile = (container.clientWidth || 760) <= 768;
     controls.enabled = inside;
     container.classList.toggle("is-outside-zone", !inside);
+    renderer.domElement.style.touchAction = isMobile ? "pan-y pinch-zoom" : (inside ? "none" : "pan-y");
     return inside;
   }
 

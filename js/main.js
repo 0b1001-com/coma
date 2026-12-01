@@ -120,7 +120,7 @@
     mv.setAttribute("field-of-view", MODEL_VIEW.defaultFov);
     mv.setAttribute("min-field-of-view", MODEL_VIEW.minFov);
     mv.setAttribute("max-field-of-view", MODEL_VIEW.maxFov);
-    mv.setAttribute("touch-action", "none");
+    mv.setAttribute("touch-action", "pan-y");
     mv.setAttribute("shadow-intensity", "0.35");
     mv.setAttribute("interaction-prompt", "auto");
     mv.setAttribute("alt", `${item.title} 3D model`);
@@ -1209,8 +1209,6 @@
   function clearTransitionStyles() {
     const { heroMv, heroFrost, landChunks } = getLandingHeroEls();
     const artMv = getArtActiveMv();
-    const activeSec = document.getElementById(state.activeSection || sectionIds[0]);
-    const activeBody = activeSec ? $(".section-body", activeSec) || activeSec.firstElementChild : null;
     viewLanding.classList.remove("is-transitioning");
     viewWork.classList.remove("is-transitioning");
     viewLanding.style.opacity = "";
@@ -1219,7 +1217,10 @@
     viewWork.style.transform = "";
     viewWork.style.zIndex = "";
     pillBtn.style.opacity = "";
-    if (activeBody) activeBody.style.transform = "";
+    viewWork.querySelectorAll(".work-section").forEach(sec => {
+      const body = $(".section-body", sec) || sec.firstElementChild;
+      if (body) body.style.transform = "";
+    });
     landChunks.forEach(n => {
       n.style.transform = "";
       n.style.opacity = "";
@@ -1376,7 +1377,7 @@
 
     if (targetEl) {
       if (wasLanding) {
-        viewWork.scrollTo({ top: targetEl.offsetTop, behavior: "auto" });
+        viewWork.scrollTo({ top: targetEl.offsetTop, behavior: "instant" });
       } else {
         viewWork.scrollTo({ top: targetEl.offsetTop, behavior: "smooth" });
       }
@@ -1505,7 +1506,7 @@
   const observedEls = [...sectionIds.map(id => document.getElementById(id)), footerEl].filter(Boolean);
 
   function syncActiveSectionFromScroll() {
-    if (state.view !== "work") return;
+    if (state.view !== "work" || viewWork.classList.contains("is-transitioning")) return;
     const scrollTop = viewWork.scrollTop;
     const maxScroll = viewWork.scrollHeight - viewWork.clientHeight;
     if (maxScroll > 20 && scrollTop >= maxScroll - 32) {
@@ -1607,9 +1608,13 @@
       if (!mv) return;
       if (!isInsideModelZone(mv, e.clientX, e.clientY)) {
         outsideDown = { mv, x: e.clientX, y: e.clientY };
+        if (mv.hasAttribute("camera-controls")) mv.removeAttribute("camera-controls");
+        mv.classList.add("is-outside-zone");
         e.stopPropagation();
         startHorizontalDrag(e);
       } else {
+        if (!mv.hasAttribute("camera-controls")) mv.setAttribute("camera-controls", "");
+        mv.classList.remove("is-outside-zone");
         outsideDown = null;
       }
     },

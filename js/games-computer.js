@@ -107,6 +107,7 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
   const audioRef = { ctx: null };
 
   let defaultDist = 18.5;
+  let lastDefaultDist = 18.5;
   const defaultTarget = new THREE.Vector3(0, 4.2, 1.5);
   const defaultCamPos = new THREE.Vector3(0, 5.4, 18.5);
   let resettingView = false;
@@ -132,13 +133,18 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
     const fitV = (size.y * 0.5) / Math.tan(vFov / 2);
     const fitH = (size.x * 0.5) / Math.tan(hFov / 2);
     const isMobile = w <= 768;
-    const mult = w < 640 ? MOBILE_SIZE_MULT : DESKTOP_SIZE_MULT;
+    const t = Math.max(0, Math.min(1, (w - 380) / (1440 - 380)));
+    const baseMult = MOBILE_SIZE_MULT + (DESKTOP_SIZE_MULT - MOBILE_SIZE_MULT) * t;
+    const shortBoost = h < 720 ? (720 - h) / 1400 : 0;
+    const mult = baseMult + shortBoost;
+    const prevDefaultDist = lastDefaultDist || defaultDist;
     defaultDist = Math.max(fitV, fitH) * mult + size.z * 0.5;
+    lastDefaultDist = defaultDist;
 
     controls.minDistance = defaultDist * 0.42;
     controls.maxDistance = defaultDist * 1.9;
     // Positive yOffset lowers computer on screen (desktop); negative raises it (mobile)
-    const yOffset = isMobile ? -size.y * 0.22 : size.y * 0.08;
+    const yOffset = isMobile ? -size.y * 0.14 : size.y * 0.14;
     defaultTarget.set(center.x, center.y + yOffset, center.z);
     defaultCamPos.set(center.x, center.y + yOffset + size.y * 0.1, center.z + defaultDist);
 
@@ -147,12 +153,14 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
       camera.position.copy(defaultCamPos);
     } else {
       const dir = camera.position.clone().sub(controls.target);
-      const curDist = dir.length() || defaultDist;
+      const ratio = prevDefaultDist > 0 ? dir.length() / prevDefaultDist : 1;
+      const newDist = Math.max(controls.minDistance, Math.min(controls.maxDistance, defaultDist * ratio));
       dir.normalize();
       if (dir.lengthSq() === 0) dir.set(0, 0.1, 1).normalize();
       controls.target.copy(defaultTarget);
-      camera.position.copy(controls.target).addScaledVector(dir, curDist);
+      camera.position.copy(controls.target).addScaledVector(dir, newDist);
     }
+    renderer.domElement.style.touchAction = isMobile ? "pan-y" : (controls.enabled ? "none" : "pan-y");
     controls.update();
   }
 
@@ -330,10 +338,38 @@ window.initGamesComputer = function initGamesComputer(container, modelUrl, onOpe
 
   function syncZone() {
     const inside = isOrbiting || isPointerOnModel();
+    const isMobile = (container.clientWidth || 760) <= 768;
     controls.enabled = inside;
     container.classList.toggle("is-outside-zone", !inside);
+    renderer.domElement.style.touchAction = isMobile ? "pan-y" : (inside ? "none" : "pan-y");
     return inside;
   }
+
+  renderer.domElement.addEventListener("touchstart", ev => {
+    const touch = ev.touches[0];
+    if (!touch) return;
+    updatePointer(touch);
+    const onModel = isPointerOnModel();
+    if (onModel || ev.touches.length >= 2) {
+      isOrbiting = true;
+      controls.enabled = true;
+      container.classList.remove("is-outside-zone");
+      resettingView = false;
+      ev.preventDefault();
+    } else {
+      isOrbiting = false;
+      controls.enabled = false;
+      container.classList.add("is-outside-zone");
+    }
+  }, { passive: false });
+
+  renderer.domElement.addEventListener("touchend", ev => {
+    if (ev.touches.length === 0) {
+      isOrbiting = false;
+      controls.enabled = false;
+      container.classList.add("is-outside-zone");
+    }
+  }, { passive: true });
 
   renderer.domElement.addEventListener("pointermove", ev => {
     updatePointer(ev);
