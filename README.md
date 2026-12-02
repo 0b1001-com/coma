@@ -22,7 +22,7 @@
   </p>
 
   <p>
-    <a href="https://www.instagram.com/naucceous/">Instagram (@naucceous)</a> &nbsp;·&nbsp;
+    <a href="https://www.instagram.com/nau________coma?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==">Instagram (@nau________coma)</a> &nbsp;·&nbsp;
     <a href="https://www.artstation.com/user0b1001">ArtStation (user0b1001)</a> &nbsp;·&nbsp;
     <a href="https://github.com/0b1001-com">GitHub (0b1001-com)</a> &nbsp;·&nbsp;
     <a href="https://www.linkedin.com/in/cynthia-mae-mirar-591930374/">LinkedIn</a>

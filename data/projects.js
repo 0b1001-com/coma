@@ -8,7 +8,7 @@ window.PROJECTS = {
       'coma is currently completing her undergraduate degree of BS Entertainment and Multimedia Computing at <u>West Visayas State University</u>.'
     ],
     socials: {
-      Instagram: "https://www.instagram.com/naucceous?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw==",
+      Instagram: "https://www.instagram.com/nau________coma?utm_source=ig_web_button_share_sheet&bqrl=ZDNlZDc0MzIxNw==",
       ArtStation: "https://www.artstation.com/user0b1001",
       GitHub: "https://github.com/0b1001-com",
       LinkedIn: "https://www.linkedin.com/in/cynthia-mae-mirar-591930374/"
