@@ -2059,9 +2059,15 @@ button {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.email-copied-toast.is-dark {
+.email-copied-toast.is-dark,
+.footer-resume-wrap .email-copied-toast {
   left: 0;
   right: auto;
+}
+
+.footer-resume-wrap .email-copied-toast {
+  top: calc(100% + 8px);
+  bottom: auto;
 }
 
 .email-copied-toast.is-visible {
