@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>coma - portfolio</title>
+  <meta name="description"
+    content="Portfolio of coma, a multidisciplinary digital artist working in 3D modeling, game development, graphic design, and illustration.">
+  <meta property="og:title" content="coma - portfolio">
+  <meta property="og:description"
+    content="Multidisciplinary digital artist working in 3D modeling, visual design, game development, and digital experimentation.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="public/brand/og-share.png">
+  <link rel="icon" href="public/brand/favicon.svg?v=1" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=31">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script type="module" src="js/games-computer.js?v=11"></script>
+  <script type="module" src="js/gd-book.js?v=12"></script>
+  <script type="module" src="js/ill-frame.js?v=32"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "coma",
+      "alternateName": "coma",
+      "jobTitle": "Multidisciplinary Artist",
+      "email": "mailto:coma0b1001@gmail.com",
+      "knowsAbout": ["3D Modeling", "Game Development", "Graphic Design", "Illustration", "Creative Coding"]
+    }
+  </script>
+</head>
+
+<body>
+  <header id="bar">
+    <a href="#landing" id="brandLink" class="brand" aria-label="Back to landing page">
+      <img src="public/brand/coma_logo.svg" alt="" class="logo">
+      <img src="public/brand/coma_wordmark.svg" alt="coma" class="wordmark">
+    </a>
+    <div class="sel">
+      <span class="lbl">SELECTED WORK:</span>
+      <div id="selected"></div>
+    </div>
+    <div class="flt">
+      <span class="lbl">FILTER:</span>
+      <nav id="filter" aria-label="Portfolio sections"></nav>
+    </div>
+  </header>
+
+  <div id="app">
+    <section id="view-landing" class="view is-active" aria-label="Landing"></section>
+    <main id="view-work" class="view" aria-label="Selected work"></main>
+  </div>
+
+  <button id="pill" class="pill" type="button" aria-label="Swipe or drag right to view work">
+    <span class="pill-text">SWIPE/DRAG RIGHT</span>
+    <img src="public/brand/arrow.svg" alt="" class="pill-arrow">
+  </button>
+
+  <div id="viewer" hidden role="dialog" aria-modal="true" aria-label="Full screen viewer">
+    <button id="vback" type="button"><img src="public/brand/arrow.svg" alt=""
+        class="vback-arrow"><span>Back</span></button>
+    <img id="vimg" alt="">
+    <div id="vcount" aria-live="polite"></div>
+  </div>
+
+  <script src="data/projects.js?v=18"></script>
+  <script src="js/main.js?v=36"></script>
+</body>
+
+</html>
